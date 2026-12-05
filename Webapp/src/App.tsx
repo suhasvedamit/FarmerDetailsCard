@@ -1,12 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { FarmerVerificationPage } from './components/FarmerVerificationPage';
-import { HomePage } from './components/pages/HomePage';
-import { CreateCardPage } from './components/pages/CreateCardPage';
-import { PvcMakersPage } from './components/pages/PvcMakersPage';
-import { TermsPage } from './components/pages/TermsPage';
-import { PrivacyPage } from './components/pages/PrivacyPage';
-import { ContactPage } from './components/pages/ContactPage';
-import { DisclaimerPage } from './components/pages/DisclaimerPage';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { AppPage, getPageFromUrl, navigateToPage } from './lib/navigation';
 import { DEFAULT_CARD_TEMPLATE_ID, getCardTemplateById } from './lib/cardTemplates';
 import {
@@ -30,6 +22,24 @@ import {
   FarmerVerificationData,
 } from './lib/verificationUrl';
 import { useLanguage } from './i18n';
+
+// Lazy-loaded page components for optimal code splitting & chunk sizes
+const HomePage = lazy(() => import('./components/pages/HomePage').then((m) => ({ default: m.HomePage })));
+const CreateCardPage = lazy(() => import('./components/pages/CreateCardPage').then((m) => ({ default: m.CreateCardPage })));
+const PvcMakersPage = lazy(() => import('./components/pages/PvcMakersPage').then((m) => ({ default: m.PvcMakersPage })));
+const FarmerVerificationPage = lazy(() => import('./components/FarmerVerificationPage').then((m) => ({ default: m.FarmerVerificationPage })));
+const TermsPage = lazy(() => import('./components/pages/TermsPage').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./components/pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const ContactPage = lazy(() => import('./components/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const DisclaimerPage = lazy(() => import('./components/pages/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })));
+
+const PageLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  </div>
+);
 
 export const App: React.FC = () => {
   const { t } = useLanguage();
@@ -167,67 +177,75 @@ export const App: React.FC = () => {
     handleNavigate('create-card');
   };
 
-  // Dedicated Informational & Policy Pages
-  if (currentPage === 'terms') {
-    return <TermsPage onNavigate={handleNavigate} />;
-  }
-  if (currentPage === 'privacy') {
-    return <PrivacyPage onNavigate={handleNavigate} />;
-  }
-  if (currentPage === 'contact') {
-    return <ContactPage onNavigate={handleNavigate} />;
-  }
-  if (currentPage === 'disclaimer') {
-    return <DisclaimerPage onNavigate={handleNavigate} />;
-  }
-  if (currentPage === 'pvc-makers') {
-    return (
-      <PvcMakersPage
-        activeRecord={cardDraft.data}
-        selectedTemplateId={selectedTemplateId}
-        onNavigate={handleNavigate}
-        onBackToPreview={handleBackToPreview}
-      />
-    );
-  }
+  const renderCurrentPage = () => {
+    // Dedicated Informational & Policy Pages
+    if (currentPage === 'terms') {
+      return <TermsPage onNavigate={handleNavigate} />;
+    }
+    if (currentPage === 'privacy') {
+      return <PrivacyPage onNavigate={handleNavigate} />;
+    }
+    if (currentPage === 'contact') {
+      return <ContactPage onNavigate={handleNavigate} />;
+    }
+    if (currentPage === 'disclaimer') {
+      return <DisclaimerPage onNavigate={handleNavigate} />;
+    }
+    if (currentPage === 'pvc-makers') {
+      return (
+        <PvcMakersPage
+          activeRecord={cardDraft.data}
+          selectedTemplateId={selectedTemplateId}
+          onNavigate={handleNavigate}
+          onBackToPreview={handleBackToPreview}
+        />
+      );
+    }
 
-  // QR Verification Page
-  if (isVerifying || currentPage === 'verify') {
-    return (
-      <FarmerVerificationPage
-        data={verificationData}
-        onNavigateHome={handleNavigateHome}
-        onNavigate={handleNavigate}
-      />
-    );
-  }
+    // QR Verification Page
+    if (isVerifying || currentPage === 'verify') {
+      return (
+        <FarmerVerificationPage
+          data={verificationData}
+          onNavigateHome={handleNavigateHome}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
 
-  // Create Card Page (Card Maker Studio)
-  if (currentPage === 'create-card') {
+    // Create Card Page (Card Maker Studio)
+    if (currentPage === 'create-card') {
+      return (
+        <CreateCardPage
+          hasAcceptedDisclaimer={hasAcceptedDisclaimer}
+          onAcceptDisclaimer={handleAcceptDisclaimer}
+          selectedTemplateId={selectedTemplateId}
+          onSelectTemplate={handleSelectTemplate}
+          onNavigate={handleNavigate}
+          draft={cardDraft}
+          onUpdateDraft={handleUpdateDraft}
+          onResetDraft={handleResetDraft}
+          autoOpenPreview={autoOpenPreview}
+          onConsumedAutoOpenPreview={handleConsumedAutoOpenPreview}
+        />
+      );
+    }
+
+    // Default Home Page (Showcase & Overview)
     return (
-      <CreateCardPage
-        hasAcceptedDisclaimer={hasAcceptedDisclaimer}
-        onAcceptDisclaimer={handleAcceptDisclaimer}
+      <HomePage
         selectedTemplateId={selectedTemplateId}
         onSelectTemplate={handleSelectTemplate}
+        onLaunchCreateCard={handleLaunchCreateCard}
         onNavigate={handleNavigate}
-        draft={cardDraft}
-        onUpdateDraft={handleUpdateDraft}
-        onResetDraft={handleResetDraft}
-        autoOpenPreview={autoOpenPreview}
-        onConsumedAutoOpenPreview={handleConsumedAutoOpenPreview}
       />
     );
-  }
+  };
 
-  // Default Home Page (Showcase & Overview)
   return (
-    <HomePage
-      selectedTemplateId={selectedTemplateId}
-      onSelectTemplate={handleSelectTemplate}
-      onLaunchCreateCard={handleLaunchCreateCard}
-      onNavigate={handleNavigate}
-    />
+    <Suspense fallback={<PageLoader />}>
+      {renderCurrentPage()}
+    </Suspense>
   );
 };
 

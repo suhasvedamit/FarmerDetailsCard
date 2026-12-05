@@ -104,41 +104,69 @@ export function decodeDataParam<T = any>(param: string): T | null {
  */
 export function createVerificationPayload(record: FarmerRecord): CompactFarmerPayload {
   const p: CompactFarmerPayload = {};
+  const trim = (v?: string) => (v ? v.trim() : '');
 
-  if (record.farmer_id) p.id = record.farmer_id.trim();
-  if (record.farmer_name) p.name = record.farmer_name.trim();
-  if (record.enrollment_no) p.pm = record.enrollment_no.trim();
-  if (record.dob) p.dob = record.dob.trim();
-  if (record.age) p.age = record.age.trim();
-  if (record.gender) p.gen = record.gender.trim();
-  if (record.caste_category) p.cst = record.caste_category.trim();
-  if (record.mobile_number) p.mob = record.mobile_number.trim();
-  if (record.aadhaar_number) p.adh = record.aadhaar_number.trim();
-  if (record.pan_card) p.pan = record.pan_card.trim();
+  const farmerId = trim(record.farmer_id);
+  const farmerName = trim(record.farmer_name);
+  const enrollmentNo = trim(record.enrollment_no);
+  const dob = trim(record.dob);
+  const age = trim(record.age);
+  const gender = trim(record.gender);
+  const caste = trim(record.caste_category);
+  const mobile = trim(record.mobile_number);
+  const aadhaar = trim(record.aadhaar_number);
+  const pan = trim(record.pan_card);
+
+  if (farmerId) p.id = farmerId;
+  if (farmerName) p.name = farmerName;
+  if (enrollmentNo) p.pm = enrollmentNo;
+  if (dob) p.dob = dob;
+  if (age) p.age = age;
+  if (gender) p.gen = gender;
+  if (caste) p.cst = caste;
+  if (mobile) p.mob = mobile;
+  if (aadhaar) p.adh = aadhaar;
+  if (pan) p.pan = pan;
 
   // Land info
-  const surveyNo = record.land_records?.[0]?.survey_no || record.land_detail?.survey_gat_no;
-  if (surveyNo) p.gat = surveyNo.trim();
+  const firstNonEmptyLand = record.land_records?.find(
+    (r) =>
+      trim(r.survey_no) ||
+      trim(r.khata_no) ||
+      trim(r.village) ||
+      trim(r.owner_type) ||
+      trim(r.area)
+  );
+  const surveyNo = trim(firstNonEmptyLand?.survey_no) || trim(record.land_detail?.survey_gat_no);
+  if (surveyNo) p.gat = surveyNo;
 
-  const khataNo = record.land_records?.[0]?.khata_no || record.land_detail?.khata_no;
-  if (khataNo) p.kht = khataNo.trim();
+  const khataNo = trim(firstNonEmptyLand?.khata_no) || trim(record.land_detail?.khata_no);
+  if (khataNo) p.kht = khataNo;
 
-  const village = record.land_records?.[0]?.village || record.land_detail?.village;
-  if (village) p.vil = village.trim();
+  const village = trim(firstNonEmptyLand?.village) || trim(record.land_detail?.village);
+  if (village) p.vil = village;
 
-  if (record.land_detail?.sub_district) p.tal = record.land_detail.sub_district.trim();
-  if (record.land_detail?.district) p.dist = record.land_detail.district.trim();
-  if (record.land_detail?.state) p.st = record.land_detail.state.trim();
-  if (record.land_detail?.total_area_hectare) p.area = record.land_detail.total_area_hectare.trim();
+  const subDistrict = trim(record.land_detail?.sub_district);
+  const district = trim(record.land_detail?.district);
+  const state = trim(record.land_detail?.state);
+  const totalArea = trim(record.land_detail?.total_area_hectare);
+
+  if (subDistrict) p.tal = subDistrict;
+  if (district) p.dist = district;
+  if (state) p.st = state;
+  if (totalArea) p.area = totalArea;
 
   // Address
-  if (record.address) p.addr = record.address.trim();
+  const address = trim(record.address);
+  if (address) p.addr = address;
 
   // Bank details
-  const bankName = record.bank_detail?.bank_name_branch || record.bank_detail?.bank_name;
-  if (bankName) p.bank = bankName.trim();
-  if (record.bank_detail?.account_no) p.ac = record.bank_detail.account_no.trim();
-  if (record.bank_detail?.ifsc_code) p.ifsc = record.bank_detail.ifsc_code.trim();
+  const bankName = trim(record.bank_detail?.bank_name_branch) || trim(record.bank_detail?.bank_name);
+  const accountNo = trim(record.bank_detail?.account_no);
+  const ifscCode = trim(record.bank_detail?.ifsc_code);
+  if (bankName) p.bank = bankName;
+  if (accountNo) p.ac = accountNo;
+  if (ifscCode) p.ifsc = ifscCode;
 
   // If photo_url is a hosted web link (http/https), include it; do not include base64
   if (record.photo_url && record.photo_url.startsWith('http')) {
@@ -298,8 +326,11 @@ export function extractVerificationDataFromUrl(): FarmerVerificationData | null 
   if (ifsc) result.ifsc_code = ifsc;
   if (photo) result.photo_url = photo;
 
-  // If there's at least one identifying field, return it
-  if (result.farmer_id || result.farmer_name || result.enrollment_no || result.mobile_number) {
+  // If there's at least one non-empty field, return it
+  const hasAnyData = Object.values(result).some(
+    (v) => typeof v === 'string' && v.trim().length > 0
+  );
+  if (hasAnyData) {
     return {
       farmer_id: result.farmer_id || '',
       enrollment_no: result.enrollment_no || '',

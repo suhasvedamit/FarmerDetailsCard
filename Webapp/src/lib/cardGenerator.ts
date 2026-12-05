@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import { FarmerRecord } from '../types';
-import { buildVerificationUrl } from './verificationUrl';
+import { buildVerificationUrl, createVerificationPayload } from './verificationUrl';
 import {
   CARD_CANVAS_HEIGHT,
   CARD_CANVAS_WIDTH,
@@ -173,6 +173,10 @@ async function drawCardBase(
   }
 }
 
+function normalizeFieldValue(val?: string | null): string {
+  return (val ?? '').trim();
+}
+
 /**
  * Generates FRONT SIDE ID Card Canvas.
  */
@@ -203,17 +207,19 @@ export async function generateFrontCardCanvas(
   // Shared Base Frame (Front template)
   await drawCardBase(ctx, CARD_WIDTH, CARD_HEIGHT, templateId, 'front', options);
 
-  // 1. Photo Frame (Left side matching template)
+  // 1. Photo Frame (Left side matching template) - hidden if no photo is provided
   const px = 36;
   const py = 152;
   const pw = 191;
   const ph = 241;
   const photoRadius = 16;
+  const photoUrl = normalizeFieldValue(record.photo_url);
 
-  ctx.save();
-  if (record.photo_url) {
+  if (photoUrl) {
+    let drewPhoto = false;
+    ctx.save();
     try {
-      const img = await loadImage(record.photo_url);
+      const img = await loadImage(photoUrl);
       ctx.beginPath();
       roundRect(ctx, px, py, pw, ph, photoRadius);
       ctx.clip();
@@ -244,33 +250,51 @@ export async function generateFrontCardCanvas(
       }
 
       ctx.drawImage(img, sx, sy, sw, sh, px, py, pw, ph);
+      drewPhoto = true;
     } catch {
-      drawPhotoPlaceholder(ctx, px, py, pw, ph, photoRadius, cardText.photoPlaceholder);
+      // Hide photo slot if image fails to load
     }
-  } else {
-    drawPhotoPlaceholder(ctx, px, py, pw, ph, photoRadius, cardText.photoPlaceholder);
+    ctx.restore();
+
+    if (drewPhoto) {
+      ctx.save();
+      ctx.strokeStyle = palette.photoBorderColor;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, px, py, pw, ph, photoRadius);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
-  ctx.restore();
 
-  // Photo border
-  ctx.save();
-  ctx.strokeStyle = palette.photoBorderColor;
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, px, py, pw, ph, photoRadius);
-  ctx.stroke();
-  ctx.restore();
+  // QR Code geometry (Right Side Box)
+  const qw = 235;
+  const qh = 235;
+  const qx = 795;
+  const qy = 180;
+  const qRadius = 12;
 
-  // 2. Information Fields List (Middle Section)
+  // 2. Information Fields List (Middle Section) - only show fields that have data
+  const nameVal = normalizeFieldValue(record.farmer_name);
+  const dobVal = normalizeFieldValue(record.dob);
+  const genderVal = normalizeFieldValue(record.gender) ? formatGender(record.gender, lang) : '';
+  const mobileVal = normalizeFieldValue(record.mobile_number);
+  const panVal = normalizeFieldValue(record.pan_card);
+  const pmKisanVal = normalizeFieldValue(record.enrollment_no);
+  const aadhaarVal = normalizeFieldValue(record.aadhaar_number)
+    ? formatAadhaar(record.aadhaar_number)
+    : '';
+  const farmerIdVal = normalizeFieldValue(record.farmer_id);
+
   const fields = [
-    { label: cardText.frontLabels.name, value: record.farmer_name || '--' },
-    { label: cardText.frontLabels.dob, value: record.dob || '--' },
-    { label: cardText.frontLabels.gender, value: formatGender(record.gender, lang) },
-    { label: cardText.frontLabels.mobile, value: record.mobile_number || '--' },
-    { label: cardText.frontLabels.pan, value: record.pan_card || '--' },
-    { label: cardText.frontLabels.pmKisan, value: record.enrollment_no || '' },
-    { label: cardText.frontLabels.aadhaar, value: formatAadhaar(record.aadhaar_number) },
-    { label: cardText.frontLabels.farmerId, value: record.farmer_id || '--' },
-  ];
+    { label: cardText.frontLabels.name, value: nameVal },
+    { label: cardText.frontLabels.dob, value: dobVal },
+    { label: cardText.frontLabels.gender, value: genderVal },
+    { label: cardText.frontLabels.mobile, value: mobileVal },
+    { label: cardText.frontLabels.pan, value: panVal },
+    { label: cardText.frontLabels.pmKisan, value: pmKisanVal },
+    { label: cardText.frontLabels.aadhaar, value: aadhaarVal },
+    { label: cardText.frontLabels.farmerId, value: farmerIdVal },
+  ].filter((field) => field.value.length > 0);
 
   let cy = 166;
   const rowGap = 37;
@@ -278,8 +302,9 @@ export async function generateFrontCardCanvas(
   const colonColX = 490;
   const valColX = 508;
   const maxLabelW = colonColX - labelColX - 12;
+  const widthBeforeQr = qx - valColX - 14;
 
-  fields.forEach((field, idx) => {
+  fields.forEach((field) => {
     // Label (auto-scaled slightly if a translation exceeds column width)
     ctx.fillStyle = palette.labelColor;
     let labelFontSize = 30;
@@ -296,11 +321,10 @@ export async function generateFrontCardCanvas(
     ctx.font = '700 30px Inter, sans-serif';
     ctx.fillText(':', colonColX, cy);
 
-    // Value (Enhanced 30px font, auto-scaled if long, NEVER cropped!)
-    // Rows 0-2 are above QR code and have 495px width
-    // Rows 3-7 have 325px width before QR code at x = 835
-    const availableValW = idx < 3 ? 495 : 325;
-    const valText = field.value !== undefined ? field.value : '--';
+    // Avoid overlapping the QR box if the row sits beside [qy .. qy + qh]
+    const overlapsQrVertically = cy + 6 >= qy && cy - 24 <= qy + qh;
+    const availableValW = overlapsQrVertically ? widthBeforeQr : 495;
+    const valText = field.value;
 
     ctx.fillStyle = palette.valueColor;
     let valFontSize = 30;
@@ -318,96 +342,108 @@ export async function generateFrontCardCanvas(
     cy += rowGap;
   });
 
-  // 3. Address (Enhanced 28px/25px font, full text, never cropped)
-  const addrY = cy + 12;
-  ctx.fillStyle = palette.labelColor;
-  let addrLabelSize = 28;
-  ctx.font = `700 ${addrLabelSize}px "Noto Sans Devanagari", Inter, sans-serif`;
-  while (addrLabelSize > 18 && ctx.measureText(cardText.frontLabels.address).width > maxLabelW) {
-    addrLabelSize -= 1;
+  // 3. Address (Enhanced 28px/25px font, full text, never cropped) - hidden if empty
+  const rawAddress = normalizeFieldValue(record.address);
+  if (rawAddress) {
+    const addrY = fields.length > 0 ? cy + 12 : cy;
+    ctx.fillStyle = palette.labelColor;
+    let addrLabelSize = 28;
     ctx.font = `700 ${addrLabelSize}px "Noto Sans Devanagari", Inter, sans-serif`;
-  }
-  ctx.textAlign = 'left';
-  ctx.fillText(cardText.frontLabels.address, labelColX, addrY);
+    while (addrLabelSize > 18 && ctx.measureText(cardText.frontLabels.address).width > maxLabelW) {
+      addrLabelSize -= 1;
+      ctx.font = `700 ${addrLabelSize}px "Noto Sans Devanagari", Inter, sans-serif`;
+    }
+    ctx.textAlign = 'left';
+    ctx.fillText(cardText.frontLabels.address, labelColX, addrY);
 
-  ctx.fillStyle = palette.colonColor;
-  ctx.font = '700 28px Inter, sans-serif';
-  ctx.fillText(':', colonColX, addrY);
+    ctx.fillStyle = palette.colonColor;
+    ctx.font = '700 28px Inter, sans-serif';
+    ctx.fillText(':', colonColX, addrY);
 
-  const rawAddress = record.address?.trim() || '--';
-  const footerY = CARD_HEIGHT - 54 - 4; // Footer top boundary
-  const maxAvailableH = footerY - addrY - 6;
+    const footerY = CARD_HEIGHT - 54 - 4; // Footer top boundary
+    const maxAvailableH = footerY - addrY - 6;
 
-  // Wide wrapping width (500px) allowing address to display in full
-  const maxAddrW = 500;
-  let addrFontSize = 25;
-  let addrLineH = 30;
-  ctx.font = `500 ${addrFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
-
-  let addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
-
-  // If address has many lines, auto-adjust font size & line height so ALL lines fit above the footer
-  if (addrLines.length * addrLineH > maxAvailableH) {
-    addrFontSize = Math.max(16, Math.floor(maxAvailableH / addrLines.length) - 2);
-    addrLineH = addrFontSize + 4;
+    // Keep address clear of QR code if fewer fields pushed address up beside the QR box
+    const maxAddrW = addrY - 20 <= qy + qh ? widthBeforeQr : 500;
+    let addrFontSize = 25;
+    let addrLineH = 30;
     ctx.font = `500 ${addrFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
-    addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
+
+    let addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
+
+    // If address has many lines, auto-adjust font size & line height so ALL lines fit above the footer
+    if (addrLines.length * addrLineH > maxAvailableH) {
+      addrFontSize = Math.max(16, Math.floor(maxAvailableH / addrLines.length) - 2);
+      addrLineH = addrFontSize + 4;
+      ctx.font = `500 ${addrFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
+      addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
+    }
+
+    // Draw ALL address lines without slicing or cropping
+    ctx.fillStyle = palette.valueColor;
+    addrLines.forEach((line, i) => {
+      ctx.fillText(line, valColX, addrY + i * addrLineH);
+    });
   }
 
-  // Draw ALL address lines without slicing or cropping
-  ctx.fillStyle = palette.valueColor;
-  addrLines.forEach((line, i) => {
-    ctx.fillText(line, valColX, addrY + i * addrLineH);
-  });
+  // 4. Scannable QR Code (Right Side Box) - shown whenever any verification field is provided
+  const verificationPayload = createVerificationPayload(record);
+  if (Object.keys(verificationPayload).length > 0) {
+    // Outer QR container box
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, qx, qy, qw, qh, qRadius);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
-  // 4. Scannable QR Code (Right Side Box in Vertical Center of Card)
-  const qw = 235;
-  const qh = 235;
-  const qx = 795;
-  const qy = 180; // Positioned with fields for better vertical balance and spacing
-  const qRadius = 12;
+    // Generate & Draw QR code
+    try {
+      const surveyFallback = normalizeFieldValue(
+        record.land_records?.[0]?.survey_no || record.land_detail?.survey_gat_no
+      );
+      const khataFallback = normalizeFieldValue(
+        record.land_records?.[0]?.khata_no || record.land_detail?.khata_no
+      );
+      const villageFallback = normalizeFieldValue(
+        record.land_records?.[0]?.village || record.land_detail?.village
+      );
+      const districtFallback = normalizeFieldValue(record.land_detail?.district);
 
-  // Outer QR container box
-  ctx.save();
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  roundRect(ctx, qx, qy, qw, qh, qRadius);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+      const fallbackLines = [
+        nameVal ? `Name: ${nameVal}` : '',
+        farmerIdVal ? `Farmer ID: ${farmerIdVal}` : '',
+        pmKisanVal ? `PM Kisan: ${pmKisanVal}` : '',
+        dobVal ? `DOB: ${dobVal}` : '',
+        mobileVal ? `Mobile: ${mobileVal}` : '',
+        aadhaarVal ? `Aadhaar: ${aadhaarVal}` : '',
+        panVal ? `PAN: ${panVal}` : '',
+        surveyFallback ? `Gat No: ${surveyFallback}` : '',
+        khataFallback ? `Khata No: ${khataFallback}` : '',
+        villageFallback ? `Village: ${villageFallback}` : '',
+        districtFallback ? `District: ${districtFallback}` : '',
+      ].filter(Boolean);
 
-  // Generate & Draw QR code
-  try {
-    // Generate URL that navigates to the verification page with farmer data in param
-    const qrPayload = buildVerificationUrl(record) || [
-      `Name: ${record.farmer_name || '--'}`,
-      `Farmer ID: ${record.farmer_id || '--'}`,
-      `PM Kisan: ${record.enrollment_no || '--'}`,
-      `DOB: ${record.dob || '--'}`,
-      `Mobile: ${record.mobile_number || '--'}`,
-      `Aadhaar: ${record.aadhaar_number || '--'}`,
-      `PAN: ${record.pan_card || '--'}`,
-      `Gat No: ${record.land_records?.[0]?.survey_no || record.land_detail?.survey_gat_no || '--'}`,
-      `Khata No: ${record.land_records?.[0]?.khata_no || record.land_detail?.khata_no || '--'}`,
-      `Village: ${record.land_records?.[0]?.village || record.land_detail?.village || '--'}`,
-      `District: ${record.land_detail?.district || '--'}`,
-    ].join('\n');
+      // Generate URL that navigates to the verification page with farmer data in param
+      const qrPayload = buildVerificationUrl(record) || fallbackLines.join('\n');
 
-    const qrDataUrl = await QRCode.toDataURL(qrPayload, {
-      margin: 1,
-      errorCorrectionLevel: 'M',
-      width: 250,
-      color: {
-        dark: '#0f172a',
-        light: '#ffffff',
-      },
-    });
+      const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+        margin: 1,
+        errorCorrectionLevel: 'M',
+        width: 250,
+        color: {
+          dark: '#0f172a',
+          light: '#ffffff',
+        },
+      });
 
-    const qrImg = await loadImage(qrDataUrl);
-    ctx.drawImage(qrImg, qx + 8, qy + 8, qw - 16, qh - 16);
-  } catch (qrErr) {
-    console.warn('QR Code generation failed:', qrErr);
+      const qrImg = await loadImage(qrDataUrl);
+      ctx.drawImage(qrImg, qx + 8, qy + 8, qw - 16, qh - 16);
+    } catch (qrErr) {
+      console.warn('QR Code generation failed:', qrErr);
+    }
   }
 
   if (options?.showSafeZones) {
@@ -460,9 +496,9 @@ function wrapBankNameToLines(
   baseFontSize: number,
   fontFamily: string = '"Noto Sans Devanagari", Inter, sans-serif'
 ): { lines: string[]; fontSize: number; lineH: number } {
-  const text = (rawText || '--').trim();
-  if (!text || text === '--') {
-    return { lines: ['--'], fontSize: baseFontSize, lineH: baseFontSize + 6 };
+  const text = (rawText || '').trim();
+  if (!text) {
+    return { lines: [], fontSize: baseFontSize, lineH: baseFontSize + 6 };
   }
 
   // 1. If explicit newlines are present, honor them
@@ -600,145 +636,241 @@ export async function generateBackCardCanvas(
   await drawCardBase(ctx, CARD_WIDTH, CARD_HEIGHT, templateId, 'back', options);
 
   const centerX = CARD_WIDTH / 2;
+  const tableLeft = 70;
+  const tableWidth = CARD_WIDTH - 140;
 
   // ==========================================
-  // SECTION 1: Land Details
-  // Unified Table UI for 1 to 5 records (Always in sync)
-  // Columns: Survey Number, Khata Number, Village, Owner Type, Area
+  // SECTION 1: Land Details (hidden if no land data is provided)
   // ==========================================
-  const col1X = 160; // Survey Number
-  const col2X = 330; // Khata Number
-  const col3X = 515; // Village
-  const col4X = 715; // Owner Type
-  const col5X = 895; // Area
-
-  const landRows = (record.land_records && record.land_records.length > 0)
-    ? record.land_records.slice(0, 5)
+  const rawLandRows = (record.land_records && record.land_records.length > 0)
+    ? record.land_records.slice(0, 5).map((row) => ({
+      khata_no: normalizeFieldValue(row.khata_no),
+      survey_no: normalizeFieldValue(row.survey_no),
+      village: normalizeFieldValue(row.village),
+      owner_type: normalizeFieldValue(row.owner_type),
+      area: normalizeFieldValue(row.area),
+    }))
     : [{
-      khata_no: record.land_detail?.khata_no || '--',
-      survey_no: record.land_detail?.survey_gat_no || '--',
-      village: record.land_detail?.village || '--',
-      owner_type: '--',
-      area: record.land_detail?.total_area_hectare
-        ? `${record.land_detail.total_area_hectare} Ha`
-        : (record.land_detail?.summary || '--'),
+      khata_no: normalizeFieldValue(record.land_detail?.khata_no),
+      survey_no: normalizeFieldValue(record.land_detail?.survey_gat_no),
+      village: normalizeFieldValue(record.land_detail?.village),
+      owner_type: '',
+      area: normalizeFieldValue(record.land_detail?.total_area_hectare)
+        ? `${normalizeFieldValue(record.land_detail?.total_area_hectare)} Ha`
+        : normalizeFieldValue(record.land_detail?.summary),
     }];
+
+  const landRows = rawLandRows.filter(
+    (row) => row.survey_no || row.khata_no || row.village || row.owner_type || row.area
+  );
+
+  type LandColKey = 'survey_no' | 'khata_no' | 'village' | 'owner_type' | 'area';
+  const allLandCols: { key: LandColKey; label: string; defaultX: number; defaultMaxW: number }[] = [
+    { key: 'survey_no', label: backLabels.surveyNo, defaultX: 160, defaultMaxW: 168 },
+    { key: 'khata_no', label: backLabels.khataNo, defaultX: 330, defaultMaxW: 148 },
+    { key: 'village', label: backLabels.village, defaultX: 515, defaultMaxW: 196 },
+    { key: 'owner_type', label: backLabels.ownerType, defaultX: 715, defaultMaxW: 176 },
+    { key: 'area', label: backLabels.area, defaultX: 895, defaultMaxW: 158 },
+  ];
+
+  const activeLandCols = allLandCols.filter((col) =>
+    landRows.some((row) => row[col.key].length > 0)
+  );
+  const hasLandSection = landRows.length > 0 && activeLandCols.length > 0;
   const numRows = landRows.length;
+
+  // ==========================================
+  // SECTION 2: Bank Details (hidden if no bank data is provided)
+  // ==========================================
+  const bankNameVal = normalizeFieldValue(
+    record.bank_detail?.bank_name_branch || record.bank_detail?.bank_name
+  );
+  const accountVal = normalizeFieldValue(record.bank_detail?.account_no);
+  const ifscVal = normalizeFieldValue(record.bank_detail?.ifsc_code);
+
+  const allBankCols = [
+    {
+      key: 'bank',
+      label: backLabels.bankNameBranch,
+      value: bankNameVal,
+      defaultX: 230,
+      defaultHeaderMaxW: 320,
+      defaultValMaxW: 330,
+      isBankName: true,
+    },
+    {
+      key: 'account',
+      label: backLabels.accountNo,
+      value: accountVal,
+      defaultX: 525,
+      defaultHeaderMaxW: 250,
+      defaultValMaxW: 260,
+      isBankName: false,
+    },
+    {
+      key: 'ifsc',
+      label: backLabels.ifscCode,
+      value: ifscVal,
+      defaultX: 820,
+      defaultHeaderMaxW: 210,
+      defaultValMaxW: 220,
+      isBankName: false,
+    },
+  ];
+  const activeBankCols = allBankCols.filter((col) => col.value.length > 0);
+  const hasBankSection = activeBankCols.length > 0;
 
   ctx.save();
   ctx.textAlign = 'center';
 
-  // Dynamic layout metrics that keep the table UI completely unified and in sync
-  const s1Y = numRows <= 1 ? 182 : numRows <= 2 ? 178 : numRows <= 3 ? 174 : 170;
-  const headerFontSize = numRows <= 2 ? 21 : 19;
-  const rowHeight = numRows <= 1 ? 42 : numRows === 2 ? 38 : numRows === 3 ? 32 : numRows === 4 ? 28 : 26;
-  const valFontSize = numRows <= 1 ? 25 : numRows === 2 ? 23 : numRows === 3 ? 21 : numRows === 4 ? 19 : 18;
+  let s2Y = 182;
 
-  // Title: Land Details
-  ctx.fillStyle = palette.sectionTitleColor;
-  ctx.font = '700 34px "Noto Sans Devanagari", Inter, sans-serif';
-  ctx.fillText(backLabels.landDetailsTitle, centerX, s1Y);
+  if (hasLandSection) {
+    // Dynamic layout metrics that keep the table UI completely unified and in sync
+    const s1Y = numRows <= 1 ? 182 : numRows <= 2 ? 178 : numRows <= 3 ? 174 : 170;
+    const headerFontSize = numRows <= 2 ? 21 : 19;
+    const rowHeight = numRows <= 1 ? 42 : numRows === 2 ? 38 : numRows === 3 ? 32 : numRows === 4 ? 28 : 26;
+    const valFontSize = numRows <= 1 ? 25 : numRows === 2 ? 23 : numRows === 3 ? 21 : numRows === 4 ? 19 : 18;
 
-  // Table Header (No background, clean text)
-  const tableHeaderY = s1Y + 38;
-  ctx.fillStyle = palette.tableHeaderColor;
-  drawFittedText(ctx, backLabels.surveyNo, col1X, tableHeaderY, 168, headerFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.khataNo, col2X, tableHeaderY, 148, headerFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.village, col3X, tableHeaderY, 196, headerFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.ownerType, col4X, tableHeaderY, 176, headerFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.area, col5X, tableHeaderY, 158, headerFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
+    const landColSpan = tableWidth / activeLandCols.length;
+    const resolvedLandCols = activeLandCols.map((col, idx) => ({
+      ...col,
+      x: activeLandCols.length === allLandCols.length
+        ? col.defaultX
+        : tableLeft + landColSpan * (idx + 0.5),
+      maxW: activeLandCols.length === allLandCols.length
+        ? col.defaultMaxW
+        : Math.max(120, Math.floor(landColSpan - 20)),
+    }));
 
-  // Divider line between table header and table body
-  const tableDividerY = tableHeaderY + 12;
-  ctx.strokeStyle = palette.tableDividerColor;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(70, tableDividerY);
-  ctx.lineTo(CARD_WIDTH - 70, tableDividerY);
-  ctx.stroke();
+    // Title: Land Details
+    ctx.fillStyle = palette.sectionTitleColor;
+    ctx.font = '700 34px "Noto Sans Devanagari", Inter, sans-serif';
+    ctx.fillText(backLabels.landDetailsTitle, centerX, s1Y);
 
-  // Table Data Rows
-  const startRowY = tableDividerY + (numRows <= 1 ? 32 : 24);
+    // Table Header (No background, clean text)
+    const tableHeaderY = s1Y + 38;
+    ctx.fillStyle = palette.tableHeaderColor;
+    resolvedLandCols.forEach((col) => {
+      drawFittedText(
+        ctx,
+        col.label,
+        col.x,
+        tableHeaderY,
+        col.maxW,
+        headerFontSize,
+        '"Noto Sans Devanagari", Inter, sans-serif'
+      );
+    });
 
-  landRows.forEach((row, i) => {
-    const rY = startRowY + (i * rowHeight);
+    // Divider line between table header and table body
+    const tableDividerY = tableHeaderY + 12;
+    ctx.strokeStyle = palette.tableDividerColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tableLeft, tableDividerY);
+    ctx.lineTo(CARD_WIDTH - tableLeft, tableDividerY);
+    ctx.stroke();
 
-    // Table body text
+    // Table Data Rows
+    const startRowY = tableDividerY + (numRows <= 1 ? 32 : 24);
+
+    landRows.forEach((row, i) => {
+      const rY = startRowY + i * rowHeight;
+      ctx.fillStyle = palette.tableValueColor;
+      resolvedLandCols.forEach((col) => {
+        const cellVal = row[col.key];
+        if (cellVal) {
+          drawFittedText(ctx, cellVal, col.x, rY, col.maxW, valFontSize);
+        }
+      });
+    });
+
+    if (hasBankSection) {
+      const tableBottomY = startRowY + ((numRows - 1) * rowHeight) + (numRows <= 1 ? 16 : 10);
+      const separatorY = Math.max(320, tableBottomY + 12);
+      s2Y = separatorY + 34;
+
+      // Subtle separator line between Land and Bank sections
+      ctx.strokeStyle = palette.sectionSeparatorColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(80, separatorY);
+      ctx.lineTo(CARD_WIDTH - 80, separatorY);
+      ctx.stroke();
+    }
+  }
+
+  if (hasBankSection) {
+    const bankHeaderFontSize = !hasLandSection || numRows <= 2 ? 24 : 22;
+    const bankValFontSize = !hasLandSection || numRows <= 2 ? 26 : 24;
+
+    ctx.fillStyle = palette.sectionTitleColor;
+    ctx.font = '700 34px "Noto Sans Devanagari", Inter, sans-serif';
+    ctx.fillText(backLabels.bankDetailsTitle, centerX, s2Y);
+
+    const bankColSpan = tableWidth / activeBankCols.length;
+    const resolvedBankCols = activeBankCols.map((col, idx) => ({
+      ...col,
+      x: activeBankCols.length === 3
+        ? col.defaultX
+        : tableLeft + bankColSpan * (idx + 0.5),
+      headerMaxW: activeBankCols.length === 3
+        ? col.defaultHeaderMaxW
+        : Math.min(480, Math.floor(bankColSpan - 24)),
+      valMaxW: activeBankCols.length === 3
+        ? col.defaultValMaxW
+        : Math.min(520, Math.floor(bankColSpan - 20)),
+    }));
+
+    // Bank Header (No background, clean text)
+    const bankHeaderY = s2Y + (!hasLandSection || numRows <= 2 ? 36 : 34);
+    ctx.fillStyle = palette.tableHeaderColor;
+    resolvedBankCols.forEach((col) => {
+      drawFittedText(
+        ctx,
+        col.label,
+        col.x,
+        bankHeaderY,
+        col.headerMaxW,
+        bankHeaderFontSize,
+        '"Noto Sans Devanagari", Inter, sans-serif'
+      );
+    });
+
+    // Divider line between bank header and bank values
+    const bankDividerY = bankHeaderY + 12;
+    ctx.strokeStyle = palette.tableDividerColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tableLeft, bankDividerY);
+    ctx.lineTo(CARD_WIDTH - tableLeft, bankDividerY);
+    ctx.stroke();
+
+    // Bank Values row
+    const bankValY = bankDividerY + (!hasLandSection || numRows <= 2 ? 28 : 25);
     ctx.fillStyle = palette.tableValueColor;
-    drawFittedText(ctx, row.survey_no || '--', col1X, rY, 168, valFontSize);
-    drawFittedText(ctx, row.khata_no || '--', col2X, rY, 148, valFontSize);
-    drawFittedText(ctx, row.village || '--', col3X, rY, 196, valFontSize);
-    drawFittedText(ctx, row.owner_type || '--', col4X, rY, 176, valFontSize);
-    drawFittedText(ctx, row.area || '--', col5X, rY, 158, valFontSize);
-  });
 
-  const tableBottomY = startRowY + ((numRows - 1) * rowHeight) + (numRows <= 1 ? 16 : 10);
-  const separatorY = Math.max(320, tableBottomY + 12);
-  const s2Y = separatorY + 34;
+    resolvedBankCols.forEach((col) => {
+      if (col.isBankName) {
+        const wrappedBank = wrapBankNameToLines(ctx, col.value, col.valMaxW, bankValFontSize);
+        wrappedBank.lines.forEach((line, idx) => {
+          drawFittedText(
+            ctx,
+            line,
+            col.x,
+            bankValY + idx * wrappedBank.lineH,
+            col.valMaxW,
+            wrappedBank.fontSize,
+            '"Noto Sans Devanagari", Inter, sans-serif'
+          );
+        });
+      } else {
+        drawFittedText(ctx, col.value, col.x, bankValY, col.valMaxW, bankValFontSize);
+      }
+    });
+  }
 
-  // Subtle separator line
-  ctx.strokeStyle = palette.sectionSeparatorColor;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(80, separatorY);
-  ctx.lineTo(CARD_WIDTH - 80, separatorY);
-  ctx.stroke();
-
-  // ==========================================
-  // SECTION 2: Bank Details
-  // Same unified table styling as Land Details
-  // ==========================================
-  const bankHeaderFontSize = numRows <= 2 ? 24 : 22;
-  const bankValFontSize = numRows <= 2 ? 26 : 24;
-
-  ctx.fillStyle = palette.sectionTitleColor;
-  ctx.font = '700 34px "Noto Sans Devanagari", Inter, sans-serif';
-  ctx.fillText(backLabels.bankDetailsTitle, centerX, s2Y);
-
-  const bankCol1X = 230;
-  const bankCol2X = 525;
-  const bankCol3X = 820;
-
-  // Bank Header (No background, clean text)
-  const bankHeaderY = s2Y + (numRows <= 2 ? 36 : 34);
-  ctx.fillStyle = palette.tableHeaderColor;
-  drawFittedText(ctx, backLabels.bankNameBranch, bankCol1X, bankHeaderY, 320, bankHeaderFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.accountNo, bankCol2X, bankHeaderY, 250, bankHeaderFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-  drawFittedText(ctx, backLabels.ifscCode, bankCol3X, bankHeaderY, 210, bankHeaderFontSize, '"Noto Sans Devanagari", Inter, sans-serif');
-
-  // Divider line between bank header and bank values
-  const bankDividerY = bankHeaderY + 12;
-  ctx.strokeStyle = palette.tableDividerColor;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(70, bankDividerY);
-  ctx.lineTo(CARD_WIDTH - 70, bankDividerY);
-  ctx.stroke();
-
-  // Bank Values row
-  const bankValY = bankDividerY + (numRows <= 2 ? 28 : 25);
-  ctx.fillStyle = palette.tableValueColor;
-
-  const bankNameVal = record.bank_detail?.bank_name_branch || '--';
-  const accountVal = record.bank_detail?.account_no || '--';
-  const ifscVal = record.bank_detail?.ifsc_code || '--';
-
-  // Bank name wrapping: if bank name is long, wrap and shift text onto next line
-  const wrappedBank = wrapBankNameToLines(ctx, bankNameVal, 330, bankValFontSize);
-  wrappedBank.lines.forEach((line, idx) => {
-    drawFittedText(
-      ctx,
-      line,
-      bankCol1X,
-      bankValY + idx * wrappedBank.lineH,
-      330,
-      wrappedBank.fontSize,
-      '"Noto Sans Devanagari", Inter, sans-serif'
-    );
-  });
-
-  drawFittedText(ctx, accountVal, bankCol2X, bankValY, 260, bankValFontSize);
-  drawFittedText(ctx, ifscVal, bankCol3X, bankValY, 220, bankValFontSize);
   ctx.restore();
 
   if (options?.showSafeZones) {
@@ -1172,10 +1304,20 @@ export async function createPrintSheetPdf(
   pdf.setTextColor(21, 128, 61);
   pdf.text('Card Studio - Farmer Summary Card Print Sheet', 105, 22, { align: 'center' });
 
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(10);
-  pdf.setTextColor(100, 116, 139);
-  pdf.text(`Farmer: ${record.farmer_name || '--'}  |  ID: ${record.farmer_id || '--'}`, 105, 29, { align: 'center' });
+  const headerParts = [
+    normalizeFieldValue(record.farmer_name)
+      ? `Farmer: ${normalizeFieldValue(record.farmer_name)}`
+      : '',
+    normalizeFieldValue(record.farmer_id)
+      ? `ID: ${normalizeFieldValue(record.farmer_id)}`
+      : '',
+  ].filter(Boolean);
+  if (headerParts.length > 0) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text(headerParts.join('  |  '), 105, 29, { align: 'center' });
+  }
 
   pages.forEach((page, index) => {
     const x = startX + index * (cardW + gap);
@@ -1560,57 +1702,23 @@ function detectContentBounds(img: HTMLImageElement): ContentBounds {
   }
 }
 
-function drawPhotoPlaceholder(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  radius: number,
-  label: string = 'Photo'
-) {
-  ctx.save();
-  ctx.beginPath();
-  roundRect(ctx, x, y, w, h, radius);
-  // Cornflower / light blue background matching the PDF template
-  ctx.fillStyle = '#5b9bd5';
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 36px "Noto Sans Devanagari", Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, x + w / 2, y + h / 2 + 12);
-  ctx.restore();
-}
-
 function formatGender(gender?: string, language: Language = 'mr'): string {
-  if (!gender) return '--';
+  if (!gender || !gender.trim()) return '';
   const g = gender.trim().toLowerCase();
   const labels = getTranslations(language).cardCanvas.gender;
   if (g === 'male' || g === 'm' || g === 'पुरुष') return labels.male;
   if (g === 'female' || g === 'f' || g === 'स्त्री') return labels.female;
   if (g === 'transgender' || g === 'other' || g === 'इतर' || g === 'तृतीयपंथी') return labels.transgender;
-  return gender;
+  return gender.trim();
 }
 
 function formatAadhaar(aadhaar?: string): string {
-  if (!aadhaar) return '--';
+  if (!aadhaar || !aadhaar.trim()) return '';
   const digits = aadhaar.replace(/\s+/g, '');
   if (digits.length === 12) {
     return `${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8, 12)}`;
   }
-  return aadhaar;
-}
-
-function truncateToWidth(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
-  if (!text) return '--';
-  if (ctx.measureText(text).width <= maxW) return text;
-
-  let truncated = text;
-  while (truncated.length > 3 && ctx.measureText(truncated + '...').width > maxW) {
-    truncated = truncated.slice(0, -1);
-  }
-  return truncated + '...';
+  return aadhaar.trim();
 }
 
 function wrapTextToLines(
@@ -1618,7 +1726,7 @@ function wrapTextToLines(
   text: string,
   maxWidth: number
 ): string[] {
-  if (!text || !text.trim()) return ['--'];
+  if (!text || !text.trim()) return [];
 
   const paragraphs = text.split(/\r?\n/);
   const resultLines: string[] = [];
@@ -1663,7 +1771,7 @@ function wrapTextToLines(
     }
   }
 
-  return resultLines.length > 0 ? resultLines : ['--'];
+  return resultLines;
 }
 
 function roundRect(

@@ -59,15 +59,18 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
     setTimeout(() => setCopiedField(null), 2000);
   };
 
+  const hasVal = (value?: string | null): value is string =>
+    Boolean(value && value.trim().length > 0);
+
   const formatLocalizedGender = (gender?: string) => {
-    if (!gender) return '--';
+    if (!hasVal(gender)) return '';
     const g = gender.trim().toLowerCase();
     if (g === 'male' || g === 'm' || g === 'पुरुष') return t.cardCanvas.gender.male;
     if (g === 'female' || g === 'f' || g === 'स्त्री') return t.cardCanvas.gender.female;
     if (g === 'transgender' || g === 'other' || g === 'इतर' || g === 'तृतीयपंथी') {
       return t.cardCanvas.gender.transgender;
     }
-    return gender;
+    return gender.trim();
   };
 
   // If no data is available in the URL
@@ -119,6 +122,37 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
   const monogramFallback = language === 'mr' ? 'श' : 'F';
 
+  const hasPhoto = hasVal(data.photo_url);
+  const hasName = hasVal(data.farmer_name);
+  const hasGender = hasVal(data.gender);
+  const hasVillage = hasVal(data.village);
+  const hasDistrict = hasVal(data.district);
+  const hasFarmerId = hasVal(data.farmer_id);
+  const hasEnrollmentNo = hasVal(data.enrollment_no);
+  const hasDob = hasVal(data.dob);
+  const hasAge = hasVal(data.age);
+  const hasCaste = hasVal(data.caste_category);
+  const hasMobile = hasVal(data.mobile_number);
+  const hasAadhaar = hasVal(data.aadhaar_number);
+  const hasPan = hasVal(data.pan_card);
+  const hasSurveyNo = hasVal(data.survey_no);
+  const hasKhataNo = hasVal(data.khata_no);
+  const hasSubDistrict = hasVal(data.sub_district);
+  const hasTotalArea = hasVal(data.total_area);
+  const hasBankName = hasVal(data.bank_name);
+  const hasAccountNo = hasVal(data.account_no);
+  const hasIfsc = hasVal(data.ifsc_code);
+  const hasAddress = hasVal(data.address);
+
+  const hasHeaderLeft = hasPhoto || hasName || hasGender || hasVillage || hasDistrict;
+  const hasIdChips = hasFarmerId || hasEnrollmentNo;
+  const hasPersonalCard = hasName || hasDob || hasAge || hasGender || hasCaste;
+  const hasIdentityCard = hasMobile || hasAadhaar || hasPan;
+  const hasLandCard =
+    hasSurveyNo || hasKhataNo || hasVillage || hasSubDistrict || hasDistrict || hasTotalArea;
+  const hasBankCard = hasBankName || hasAccountNo || hasIfsc;
+  const hasDetailsGrid = hasPersonalCard || hasIdentityCard || hasLandCard || hasBankCard;
+
   return (
     <div className="min-h-screen bg-slate-100/80 text-slate-800 flex flex-col font-sans print:bg-white print:p-0">
       {/* Top Government-Style Tricolor Strip */}
@@ -165,276 +199,352 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-4 print:p-0 print:space-y-3">
         {/* Digital Identity Overview Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-4 sm:p-6 bg-gradient-to-b from-slate-50 to-white border-b border-slate-100">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center space-x-4">
-                {/* Farmer Photo or Avatar Monogram */}
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white flex-shrink-0 overflow-hidden">
-                  {data.photo_url ? (
-                    <img
-                      src={data.photo_url}
-                      alt={data.farmer_name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span>
-                      {data.farmer_name
-                        ? data.farmer_name.trim().charAt(0)
-                        : monogramFallback}
-                    </span>
-                  )}
-                </div>
-
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                    {data.farmer_name || '--'}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600">
-                    {data.gender && (
-                      <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
-                        {formatLocalizedGender(data.gender)}
-                      </span>
-                    )}
-                    {data.village && (
-                      <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
-                        <MapPin className="w-3 h-3 text-slate-500 inline" />
-                        <span>{data.village}</span>
-                      </span>
-                    )}
-                    {data.district && (
-                      <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
-                        {t.verificationPage.districtPrefix} {data.district}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Farmer ID Chips */}
-              <div className="w-full sm:w-auto flex flex-col gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">
-                    {t.verificationPage.farmerIdLabel}
-                  </span>
-                  <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
-                    <span className="font-mono font-bold text-slate-900 text-sm">
-                      {data.farmer_id || '--'}
-                    </span>
-                    {data.farmer_id && (
-                      <button
-                        onClick={() => handleCopyText(data.farmer_id, 'farmer_id')}
-                        className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
-                        title={t.verificationPage.copyFarmerIdTitle}
-                      >
-                        {copiedField === 'farmer_id' ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+          {(hasHeaderLeft || hasIdChips) && (
+            <div className="p-4 sm:p-6 bg-gradient-to-b from-slate-50 to-white border-b border-slate-100">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                {hasHeaderLeft && (
+                  <div className="flex items-center space-x-4">
+                    {/* Farmer Photo (or Avatar Monogram when name is present) */}
+                    {(hasPhoto || hasName) && (
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white flex-shrink-0 overflow-hidden">
+                        {hasPhoto ? (
+                          <img
+                            src={data.photo_url}
+                            alt={data.farmer_name || ''}
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          <Copy className="w-3.5 h-3.5" />
+                          <span>
+                            {hasName ? data.farmer_name.trim().charAt(0) : monogramFallback}
+                          </span>
                         )}
-                      </button>
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                <div className="pt-2 border-t border-slate-200">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">
-                    {t.verificationPage.pmKisanLabel}
-                  </span>
-                  <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
-                    <span className="font-mono font-bold text-emerald-800 text-xs">
-                      {data.enrollment_no || '--'}
-                    </span>
-                    {data.enrollment_no && (
-                      <button
-                        onClick={() => handleCopyText(data.enrollment_no, 'enrollment_no')}
-                        className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
-                        title={t.verificationPage.copyPmKisanTitle}
-                      >
-                        {copiedField === 'enrollment_no' ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
+                    {(hasName || hasGender || hasVillage || hasDistrict) && (
+                      <div>
+                        {hasName && (
+                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                            {data.farmer_name.trim()}
+                          </h2>
                         )}
-                      </button>
+                        {(hasGender || hasVillage || hasDistrict) && (
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600">
+                            {hasGender && (
+                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
+                                {formatLocalizedGender(data.gender)}
+                              </span>
+                            )}
+                            {hasVillage && (
+                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
+                                <MapPin className="w-3 h-3 text-slate-500 inline" />
+                                <span>{data.village!.trim()}</span>
+                              </span>
+                            )}
+                            {hasDistrict && (
+                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
+                                {t.verificationPage.districtPrefix} {data.district!.trim()}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
-                </div>
+                )}
+
+                {/* Farmer ID Chips */}
+                {hasIdChips && (
+                  <div className="w-full sm:w-auto flex flex-col gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    {hasFarmerId && (
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                          {t.verificationPage.farmerIdLabel}
+                        </span>
+                        <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
+                          <span className="font-mono font-bold text-slate-900 text-sm">
+                            {data.farmer_id.trim()}
+                          </span>
+                          <button
+                            onClick={() => handleCopyText(data.farmer_id.trim(), 'farmer_id')}
+                            className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
+                            title={t.verificationPage.copyFarmerIdTitle}
+                          >
+                            {copiedField === 'farmer_id' ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {hasEnrollmentNo && (
+                      <div className={hasFarmerId ? 'pt-2 border-t border-slate-200' : ''}>
+                        <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                          {t.verificationPage.pmKisanLabel}
+                        </span>
+                        <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
+                          <span className="font-mono font-bold text-emerald-800 text-xs">
+                            {data.enrollment_no.trim()}
+                          </span>
+                          <button
+                            onClick={() => handleCopyText(data.enrollment_no.trim(), 'enrollment_no')}
+                            className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
+                            title={t.verificationPage.copyPmKisanTitle}
+                          >
+                            {copiedField === 'enrollment_no' ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Detailed Specifications Grid */}
-          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* 1. Personal Details */}
-            <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-              <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                <User className="w-4 h-4 text-emerald-600" />
-                <span>{t.verificationPage.personalDetailsTitle}</span>
-              </div>
-
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.farmerNameLabel}</span>
-                  <span className="font-bold text-slate-900 text-right">{data.farmer_name || '--'}</span>
-                </div>
-
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.dobLabel}</span>
-                  <span className="font-semibold text-slate-800">{data.dob || '--'}</span>
-                </div>
-
-                {data.age && (
-                  <div className="flex justify-between py-1 border-b border-slate-200/50">
-                    <span className="text-slate-500">{t.verificationPage.ageLabel}</span>
-                    <span className="font-semibold text-slate-800">
-                      {format(t.verificationPage.ageYears, { age: data.age })}
-                    </span>
+          {hasDetailsGrid && (
+            <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* 1. Personal Details */}
+              {hasPersonalCard && (
+                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
+                    <User className="w-4 h-4 text-emerald-600" />
+                    <span>{t.verificationPage.personalDetailsTitle}</span>
                   </div>
-                )}
 
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.genderLabel}</span>
-                  <span className="font-semibold text-slate-800">{formatLocalizedGender(data.gender)}</span>
-                </div>
+                  <div className="divide-y divide-slate-200/50 text-xs">
+                    {hasName && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.farmerNameLabel}</span>
+                        <span className="font-bold text-slate-900 text-right">
+                          {data.farmer_name.trim()}
+                        </span>
+                      </div>
+                    )}
 
-                {data.caste_category && (
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500">{t.verificationPage.casteLabel}</span>
-                    <span className="font-semibold text-slate-800">{data.caste_category}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+                    {hasDob && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.dobLabel}</span>
+                        <span className="font-semibold text-slate-800">{data.dob!.trim()}</span>
+                      </div>
+                    )}
 
-            {/* 2. Identity & Contact */}
-            <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-              <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                <CreditCard className="w-4 h-4 text-emerald-600" />
-                <span>{t.verificationPage.identityContactTitle}</span>
-              </div>
+                    {hasAge && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.ageLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {format(t.verificationPage.ageYears, { age: data.age!.trim() })}
+                        </span>
+                      </div>
+                    )}
 
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between items-center py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.mobileLabel}</span>
-                  <div className="flex items-center space-x-2">
-                    <span className="font-bold font-mono text-slate-900">{data.mobile_number || '--'}</span>
-                    {data.mobile_number && data.mobile_number !== '--' && (
-                      <a
-                        href={`tel:${data.mobile_number}`}
-                        className="text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded text-[11px] font-semibold flex items-center space-x-1 border border-emerald-200"
-                        title={t.verificationPage.callTitle}
-                      >
-                        <Phone className="w-3 h-3" />
-                        <span>{t.verificationPage.callBtn}</span>
-                      </a>
+                    {hasGender && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.genderLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {formatLocalizedGender(data.gender)}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasCaste && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.casteLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {data.caste_category!.trim()}
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>
+              )}
 
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.aadhaarLabel}</span>
-                  <span className="font-mono font-bold text-slate-900">{data.aadhaar_number || '--'}</span>
-                </div>
-
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.panLabel}</span>
-                  <span className="font-mono font-bold text-slate-900">{data.pan_card || '--'}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Land Records */}
-            <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-              <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                <Layers className="w-4 h-4 text-emerald-600" />
-                <span>{t.verificationPage.landRecordsTitle}</span>
-              </div>
-
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.surveyNoLabel}</span>
-                  <span className="font-bold font-mono text-emerald-800 text-sm">
-                    {data.survey_no || '--'}
-                  </span>
-                </div>
-
-                {data.khata_no && (
-                  <div className="flex justify-between py-1 border-b border-slate-200/50">
-                    <span className="text-slate-500">{t.verificationPage.khataNoLabel}</span>
-                    <span className="font-bold font-mono text-slate-900">
-                      {data.khata_no}
-                    </span>
+              {/* 2. Identity & Contact */}
+              {hasIdentityCard && (
+                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
+                    <CreditCard className="w-4 h-4 text-emerald-600" />
+                    <span>{t.verificationPage.identityContactTitle}</span>
                   </div>
-                )}
 
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.villageLabel}</span>
-                  <span className="font-semibold text-slate-800">{data.village || '--'}</span>
-                </div>
+                  <div className="divide-y divide-slate-200/50 text-xs">
+                    {hasMobile && (
+                      <div className="flex justify-between items-center py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.mobileLabel}</span>
+                        <div className="flex items-center space-x-2">
+                          <span className="font-bold font-mono text-slate-900">
+                            {data.mobile_number!.trim()}
+                          </span>
+                          <a
+                            href={`tel:${data.mobile_number!.trim()}`}
+                            className="text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded text-[11px] font-semibold flex items-center space-x-1 border border-emerald-200"
+                            title={t.verificationPage.callTitle}
+                          >
+                            <Phone className="w-3 h-3" />
+                            <span>{t.verificationPage.callBtn}</span>
+                          </a>
+                        </div>
+                      </div>
+                    )}
 
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.talukaLabel}</span>
-                  <span className="font-semibold text-slate-800">{data.sub_district || '--'}</span>
-                </div>
+                    {hasAadhaar && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.aadhaarLabel}</span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {data.aadhaar_number!.trim()}
+                        </span>
+                      </div>
+                    )}
 
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.districtLabel}</span>
-                  <span className="font-semibold text-slate-800">{data.district || '--'}</span>
-                </div>
-
-                {data.total_area && (
-                  <div className="flex justify-between py-1">
-                    <span className="text-slate-500">{t.verificationPage.totalAreaLabel}</span>
-                    <span className="font-bold text-slate-900">
-                      {format(t.verificationPage.hectareUnit, { area: data.total_area })}
-                    </span>
+                    {hasPan && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.panLabel}</span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {data.pan_card!.trim()}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
+
+              {/* 3. Land Records */}
+              {hasLandCard && (
+                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
+                    <Layers className="w-4 h-4 text-emerald-600" />
+                    <span>{t.verificationPage.landRecordsTitle}</span>
+                  </div>
+
+                  <div className="divide-y divide-slate-200/50 text-xs">
+                    {hasSurveyNo && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.surveyNoLabel}</span>
+                        <span className="font-bold font-mono text-emerald-800 text-sm">
+                          {data.survey_no!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasKhataNo && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.khataNoLabel}</span>
+                        <span className="font-bold font-mono text-slate-900">
+                          {data.khata_no!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasVillage && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.villageLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {data.village!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasSubDistrict && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.talukaLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {data.sub_district!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasDistrict && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.districtLabel}</span>
+                        <span className="font-semibold text-slate-800">
+                          {data.district!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasTotalArea && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.totalAreaLabel}</span>
+                        <span className="font-bold text-slate-900">
+                          {format(t.verificationPage.hectareUnit, {
+                            area: data.total_area!.trim(),
+                          })}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 4. Bank Details */}
+              {hasBankCard && (
+                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
+                    <Landmark className="w-4 h-4 text-emerald-600" />
+                    <span>{t.verificationPage.bankDetailsTitle}</span>
+                  </div>
+
+                  <div className="divide-y divide-slate-200/50 text-xs">
+                    {hasBankName && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">
+                          {t.verificationPage.bankNameBranchLabel}
+                        </span>
+                        <span className="font-semibold text-slate-800 text-right">
+                          {data.bank_name!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasAccountNo && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.accountNoLabel}</span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {data.account_no!.trim()}
+                        </span>
+                      </div>
+                    )}
+
+                    {hasIfsc && (
+                      <div className="flex justify-between py-1.5">
+                        <span className="text-slate-500">{t.verificationPage.ifscLabel}</span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {data.ifsc_code!.trim()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-
-            {/* 4. Bank Details */}
-            <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-              <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                <Landmark className="w-4 h-4 text-emerald-600" />
-                <span>{t.verificationPage.bankDetailsTitle}</span>
-              </div>
-
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.bankNameBranchLabel}</span>
-                  <span className="font-semibold text-slate-800 text-right">{data.bank_name || '--'}</span>
-                </div>
-
-                <div className="flex justify-between py-1 border-b border-slate-200/50">
-                  <span className="text-slate-500">{t.verificationPage.accountNoLabel}</span>
-                  <span className="font-mono font-bold text-slate-900">{data.account_no || '--'}</span>
-                </div>
-
-                <div className="flex justify-between py-1">
-                  <span className="text-slate-500">{t.verificationPage.ifscLabel}</span>
-                  <span className="font-mono font-bold text-slate-900">{data.ifsc_code || '--'}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
 
           {/* Full Address Bar */}
-          <div className="p-4 sm:p-6 border-t border-slate-200 bg-slate-50/40">
-            <div className="flex items-start space-x-3 text-xs">
-              <div className="p-2 rounded-lg bg-emerald-100 text-emerald-800 flex-shrink-0 mt-0.5">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <div className="space-y-0.5">
-                <span className="font-bold text-slate-700 uppercase text-[10px] tracking-wider block">
-                  {t.verificationPage.fullAddressLabel}
-                </span>
-                <p className="text-slate-800 font-medium text-xs leading-relaxed">
-                  {data.address || '--'}
-                </p>
+          {hasAddress && (
+            <div className="p-4 sm:p-6 border-t border-slate-200 bg-slate-50/40">
+              <div className="flex items-start space-x-3 text-xs">
+                <div className="p-2 rounded-lg bg-emerald-100 text-emerald-800 flex-shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <div className="space-y-0.5">
+                  <span className="font-bold text-slate-700 uppercase text-[10px] tracking-wider block">
+                    {t.verificationPage.fullAddressLabel}
+                  </span>
+                  <p className="text-slate-800 font-medium text-xs leading-relaxed">
+                    {data.address!.trim()}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Footer Notice & Link Actions */}
