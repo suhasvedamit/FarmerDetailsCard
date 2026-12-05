@@ -21,7 +21,8 @@ import logoImg from '../assets/logo.png';
 import { BackgroundSelector } from './BackgroundSelector';
 import { getCardTemplate, useCardTemplates } from '../lib/cardTemplates';
 import {
-  downloadCardAsPng,
+  downloadCardAsImage,
+  CardImageFormat,
   downloadCardAsPdf,
   downloadCardPrintSheetPdf,
   printCardForPvc,
@@ -314,56 +315,48 @@ export const CardModal: React.FC<CardModalProps> = ({
     }
   };
 
-  const downloadMenuItems = [
-    {
-      key: 'image',
-      label: byActiveSide(
-        t.cardModal.downloadImageFront,
-        t.cardModal.downloadImageBack,
-        t.cardModal.downloadImageBoth
-      ),
-      sub: t.cardModal.downloadImageSub,
-      hoverClass: 'hover:bg-emerald-50 hover:text-emerald-800',
-      icon: !isPaid ? (
-        <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-      ) : (
-        <ImageIcon className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-      ),
-      onClick: () => {
-        const action = () =>
-          downloadCardAsPng(record, activeSide, undefined, selectedTemplateId, { language });
-        if (!isPaid) {
-          handlePayToUnlock(() => runExportAction('download', action));
-        } else {
-          runExportAction('download', action);
-        }
-      },
-    },
-    {
-      key: 'pdf',
-      label: byActiveSide(
-        t.cardModal.downloadPdfFront,
-        t.cardModal.downloadPdfBack,
-        t.cardModal.downloadPdfBoth
-      ),
-      sub: t.cardModal.downloadPdfSub,
-      hoverClass: 'hover:bg-teal-50 hover:text-teal-800',
-      icon: !isPaid ? (
-        <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-      ) : (
-        <FileText className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-      ),
-      onClick: () => {
-        const action = () =>
-          downloadCardAsPdf(record, undefined, selectedTemplateId, sideExportOptions);
-        if (!isPaid) {
-          handlePayToUnlock(() => runExportAction('download', action));
-        } else {
-          runExportAction('download', action);
-        }
-      },
-    },
+  const imageFormats: Array<{ format: CardImageFormat; label: string }> = [
+    { format: 'png', label: 'PNG' },
+    { format: 'jpg', label: 'JPG' },
+    { format: 'jpeg', label: 'JPEG' },
   ];
+
+  const handleImageDownload = (format: CardImageFormat) => {
+    const action = () =>
+      downloadCardAsImage(record, activeSide, format, undefined, selectedTemplateId, {
+        language,
+      });
+    if (!isPaid) {
+      handlePayToUnlock(() => runExportAction('download', action));
+    } else {
+      runExportAction('download', action);
+    }
+  };
+
+  const downloadPdfItem = {
+    key: 'pdf',
+    label: byActiveSide(
+      t.cardModal.downloadPdfFront,
+      t.cardModal.downloadPdfBack,
+      t.cardModal.downloadPdfBoth
+    ),
+    sub: t.cardModal.downloadPdfSub,
+    hoverClass: 'hover:bg-teal-50 hover:text-teal-800',
+    icon: !isPaid ? (
+      <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+    ) : (
+      <FileText className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+    ),
+    onClick: () => {
+      const action = () =>
+        downloadCardAsPdf(record, undefined, selectedTemplateId, sideExportOptions);
+      if (!isPaid) {
+        handlePayToUnlock(() => runExportAction('download', action));
+      } else {
+        runExportAction('download', action);
+      }
+    },
+  };
 
   const printMenuItems = [
     {
@@ -661,18 +654,23 @@ export const CardModal: React.FC<CardModalProps> = ({
                     {t.cardModal.downloadMenuSection}
                   </div>
 
-                  {downloadMenuItems.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      role="menuitem"
-                      onClick={item.onClick}
-                      className={`w-full px-3.5 py-2.5 text-left text-slate-700 ${item.hoverClass} flex items-start space-x-2.5 transition cursor-pointer`}
-                    >
-                      {item.icon}
-                      <div className="min-w-0">
+                  {/* Separate Image Downloads (PNG / JPG / JPEG) */}
+                  <div className="px-3.5 py-2.5 text-slate-700">
+                    <div className="flex items-start space-x-2.5">
+                      {!isPaid ? (
+                        <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <ImageIcon className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0 flex-1">
                         <div className="text-xs sm:text-sm font-semibold leading-tight flex items-center gap-1.5">
-                          <span>{item.label}</span>
+                          <span>
+                            {byActiveSide(
+                              t.cardModal.downloadImageFront,
+                              t.cardModal.downloadImageBack,
+                              t.cardModal.downloadImageBoth
+                            )}
+                          </span>
                           {!isPaid && (
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                               <Lock className="w-2.5 h-2.5" />
@@ -681,11 +679,52 @@ export const CardModal: React.FC<CardModalProps> = ({
                           )}
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
-                          {item.sub}
+                          {t.cardModal.downloadImageSub}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-1.5 mt-2.5">
+                          {imageFormats.map(({ format, label }) => (
+                            <button
+                              key={format}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => handleImageDownload(format)}
+                              className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white active:scale-95 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer"
+                            >
+                              <Download className="w-3.5 h-3.5 shrink-0" />
+                              <span>{label}</span>
+                            </button>
+                          ))}
                         </div>
                       </div>
-                    </button>
-                  ))}
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-100 my-1" />
+
+                  <button
+                    key={downloadPdfItem.key}
+                    type="button"
+                    role="menuitem"
+                    onClick={downloadPdfItem.onClick}
+                    className={`w-full px-3.5 py-2.5 text-left text-slate-700 ${downloadPdfItem.hoverClass} flex items-start space-x-2.5 transition cursor-pointer`}
+                  >
+                    {downloadPdfItem.icon}
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-semibold leading-tight flex items-center gap-1.5">
+                        <span>{downloadPdfItem.label}</span>
+                        {!isPaid && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <Lock className="w-2.5 h-2.5" />
+                            <span>{t.cardModal.lockedTag}</span>
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {downloadPdfItem.sub}
+                      </div>
+                    </div>
+                  </button>
                 </div>
               )}
             </div>

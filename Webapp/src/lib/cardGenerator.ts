@@ -18,6 +18,7 @@ export const CR80_WIDTH_MM = 85.6;
 export const CR80_HEIGHT_MM = 54;
 
 export type CardPrintSides = 'both' | 'front' | 'back';
+export type CardImageFormat = 'png' | 'jpg' | 'jpeg';
 
 export interface CardRenderOptions {
   templateOverride?: CardTemplate;
@@ -1172,8 +1173,76 @@ export function createWatermarkedPreviewCanvas(
   return canvas;
 }
 
+function getCustomerFileBaseName(farmerName?: string): string {
+  const cleaned = (farmerName || '')
+    .trim()
+    .replace(/[^\p{L}\p{M}\p{N}_\- ]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || 'Farmer';
+}
+
 function sanitizeCardFileName(farmerName?: string): string {
-  return (farmerName || 'farmer').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+  const cleaned = (farmerName || '')
+    .trim()
+    .replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_')
+    .replace(/^_+|_+$/g, '');
+  return cleaned || 'farmer';
+}
+
+function normalizeImageFormat(format: CardImageFormat = 'png'): {
+  ext: CardImageFormat;
+  mimeType: 'image/png' | 'image/jpeg';
+} {
+  const lower = format.toLowerCase();
+  if (lower === 'jpg') return { ext: 'jpg', mimeType: 'image/jpeg' };
+  if (lower === 'jpeg') return { ext: 'jpeg', mimeType: 'image/jpeg' };
+  return { ext: 'png', mimeType: 'image/png' };
+}
+
+function canvasToImageBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: 'image/png' | 'image/jpeg',
+  quality?: number
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+          return;
+        }
+        try {
+          const dataUrl = canvas.toDataURL(mimeType, quality);
+          const [header, base64] = dataUrl.split(',');
+          const mimeMatch = header.match(/data:([^;]+)/);
+          const resolvedMime = mimeMatch ? mimeMatch[1] : mimeType;
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          resolve(new Blob([bytes], { type: resolvedMime }));
+        } catch (err) {
+          reject(err);
+        }
+      },
+      mimeType,
+      quality
+    );
+  });
+}
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 async function resolveCardSideImages(
@@ -1207,7 +1276,63 @@ async function resolveCardSideImages(
 }
 
 /**
- * Downloads the card as a PNG image:
+ * Downloads the card image(s) in PNG, JPG, or JPEG format.
+ * When side is 'both', Front and Back are downloaded separately as two distinct image files
+ * named using the customer's name rather than combined onto a single page.
+ */
+export async function downloadCardAsImage(
+  record: FarmerRecord,
+  side: 'front' | 'back' | 'both' = 'both',
+  format: CardImageFormat = 'png',
+  filename?: string,
+  templateId?: string,
+  options?: CardRenderOptions
+): Promise<void> {
+  const { ext, mimeType } = normalizeImageFormat(format);
+  const quality = mimeType === 'image/jpeg' ? 0.95 : undefined;
+  const customerName = getCustomerFileBaseName(record.farmer_name);
+
+  const needsFront = side === 'front' || side === 'both';
+  const needsBack = side === 'back' || side === 'both';
+
+  const [frontCanvas, backCanvas] = await Promise.all([
+    needsFront ? generateFrontCardCanvas(record, templateId, options) : Promise.resolve(null),
+    needsBack ? generateBackCardCanvas(record, templateId, options) : Promise.resolve(null),
+  ]);
+
+  const tasks: Array<{ canvas: HTMLCanvasElement; targetName: string }> = [];
+  if (frontCanvas) {
+    const targetName =
+      side === 'front' && filename
+        ? filename
+        : `${customerName} - Front.${ext}`;
+    tasks.push({ canvas: frontCanvas, targetName });
+  }
+  if (backCanvas) {
+    const targetName =
+      side === 'back' && filename
+        ? filename
+        : `${customerName} - Back.${ext}`;
+    tasks.push({ canvas: backCanvas, targetName });
+  }
+
+  const downloads = await Promise.all(
+    tasks.map(async ({ canvas, targetName }) => ({
+      blob: await canvasToImageBlob(canvas, mimeType, quality),
+      targetName,
+    }))
+  );
+
+  for (let i = 0; i < downloads.length; i++) {
+    if (i > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+    }
+    triggerBlobDownload(downloads[i].blob, downloads[i].targetName);
+  }
+}
+
+/**
+ * Downloads the card as a PNG image (wrapper around downloadCardAsImage):
  * side: 'front' | 'back' | 'both'
  */
 export async function downloadCardAsPng(
@@ -1217,25 +1342,7 @@ export async function downloadCardAsPng(
   templateId?: string,
   options?: CardRenderOptions
 ): Promise<void> {
-  let canvas: HTMLCanvasElement;
-  const cleanName = sanitizeCardFileName(record.farmer_name);
-
-  if (side === 'both') {
-    canvas = await generateBothCardsCanvas(record, templateId, options);
-    filename = filename || `${cleanName}_id_card_both_sides.png`;
-  } else if (side === 'back') {
-    canvas = await generateBackCardCanvas(record, templateId, options);
-    filename = filename || `${cleanName}_id_card_back.png`;
-  } else {
-    canvas = await generateFrontCardCanvas(record, templateId, options);
-    filename = filename || `${cleanName}_id_card_front.png`;
-  }
-
-  const dataUrl = canvas.toDataURL('image/png', 1.0);
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = filename;
-  a.click();
+  await downloadCardAsImage(record, side, 'png', filename, templateId, options);
 }
 
 /**
