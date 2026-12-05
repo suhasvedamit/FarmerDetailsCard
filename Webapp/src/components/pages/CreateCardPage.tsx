@@ -27,6 +27,7 @@ import {
 } from '../../lib/cardGenerator';
 import { saveExtractedRecord, saveGeneratedRecord } from '../../lib/supabase';
 import { hasEmptyFormFields } from '../../lib/formValidation';
+import { trackEvent } from '../../lib/analytics';
 import { useLanguage } from '../../i18n';
 
 interface CreateCardPageProps {
@@ -110,6 +111,7 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
     setIsProcessing(true);
     setProgressMsg(format(t.createCard.readingFile, { fileName: file.name }));
     setProgressPct(10);
+    trackEvent('pdf_upload_started', { language });
 
     try {
       const buffer = await file.arrayBuffer();
@@ -143,8 +145,11 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
       } catch (logErr) {
         console.warn('[Supabase] Non-fatal background sync error:', logErr);
       }
+
+      trackEvent('pdf_upload_success', { language });
     } catch (err: any) {
       console.error('Extraction error:', err);
+      trackEvent('pdf_upload_error', { language });
       alert(format(t.createCard.extractionFailed, { error: err?.message || String(err) }));
     } finally {
       setIsProcessing(false);
@@ -154,6 +159,7 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
   // Reset form back to blank manual entry
   const handleResetForm = () => {
     if (isProcessing) return;
+    trackEvent('form_reset', { data_source: dataSource });
     onResetDraft();
     setFrontPreviewUrl('');
     setBackPreviewUrl('');
@@ -180,6 +186,11 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
       setBackPreviewUrl(wmBackCanvas.toDataURL('image/png'));
       setBothPreviewUrl(wmBothCanvas.toDataURL('image/png'));
       setCardModalOpen(true);
+      trackEvent('card_generated', {
+        template_id: selectedTemplateId,
+        data_source: dataSource,
+        language,
+      });
 
       // Non-blocking background sync (never interrupts user experience if offline/blocked)
       if (sessionId) {

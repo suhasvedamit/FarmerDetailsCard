@@ -37,6 +37,7 @@ import {
   openRazorpayCheckout,
   getCardDownloadPriceInr,
 } from '../lib/payment';
+import { trackEvent } from '../lib/analytics';
 
 interface CardModalProps {
   isOpen: boolean;
@@ -322,10 +323,16 @@ export const CardModal: React.FC<CardModalProps> = ({
   ];
 
   const handleImageDownload = (format: CardImageFormat) => {
-    const action = () =>
-      downloadCardAsImage(record, activeSide, format, undefined, selectedTemplateId, {
+    const action = async () => {
+      await downloadCardAsImage(record, activeSide, format, undefined, selectedTemplateId, {
         language,
       });
+      trackEvent('card_download', {
+        format,
+        side: activeSide,
+        template_id: selectedTemplateId,
+      });
+    };
     if (!isPaid) {
       handlePayToUnlock(() => runExportAction('download', action));
     } else {
@@ -348,8 +355,14 @@ export const CardModal: React.FC<CardModalProps> = ({
       <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
     ),
     onClick: () => {
-      const action = () =>
-        downloadCardAsPdf(record, undefined, selectedTemplateId, sideExportOptions);
+      const action = async () => {
+        await downloadCardAsPdf(record, undefined, selectedTemplateId, sideExportOptions);
+        trackEvent('card_download', {
+          format: 'pdf',
+          side: activeSide,
+          template_id: selectedTemplateId,
+        });
+      };
       if (!isPaid) {
         handlePayToUnlock(() => runExportAction('download', action));
       } else {
@@ -374,7 +387,14 @@ export const CardModal: React.FC<CardModalProps> = ({
         <CreditCard className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
       ),
       onClick: () => {
-        const action = () => printCardForPvc(record, selectedTemplateId, sideExportOptions);
+        const action = async () => {
+          await printCardForPvc(record, selectedTemplateId, sideExportOptions);
+          trackEvent('card_print', {
+            mode: 'pvc',
+            side: activeSide,
+            template_id: selectedTemplateId,
+          });
+        };
         if (!isPaid) {
           handlePayToUnlock(() => runExportAction('print', action, t.cardModal.pvcPrintFailed));
         } else {
@@ -397,8 +417,14 @@ export const CardModal: React.FC<CardModalProps> = ({
         <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
       ),
       onClick: () => {
-        const action = () =>
-          downloadCardPrintSheetPdf(record, undefined, selectedTemplateId, sideExportOptions);
+        const action = async () => {
+          await downloadCardPrintSheetPdf(record, undefined, selectedTemplateId, sideExportOptions);
+          trackEvent('card_print', {
+            mode: 'a4',
+            side: activeSide,
+            template_id: selectedTemplateId,
+          });
+        };
         if (!isPaid) {
           handlePayToUnlock(() => runExportAction('print', action));
         } else {
@@ -802,6 +828,7 @@ export const CardModal: React.FC<CardModalProps> = ({
                       <button
                         type="button"
                         onClick={() => {
+                          trackEvent('pvc_order_clicked', { source: 'print_menu' });
                           setOpenMenu(null);
                           onClose();
                           onOrderPvc();
@@ -820,6 +847,7 @@ export const CardModal: React.FC<CardModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  trackEvent('pvc_order_clicked', { source: 'modal_toolbar' });
                   setOpenMenu(null);
                   onClose();
                   onOrderPvc();

@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { AppPage, getPageFromUrl, navigateToPage } from './lib/navigation';
+import { trackEvent, trackPageView } from './lib/analytics';
 import { DEFAULT_CARD_TEMPLATE_ID, getCardTemplateById } from './lib/cardTemplates';
 import {
   getSavedSelectedTemplateId,
@@ -70,6 +71,7 @@ export const App: React.FC = () => {
   const handleSelectTemplate = (templateId: string) => {
     setSelectedTemplateId(templateId);
     persistSelectedTemplateId(templateId);
+    trackEvent('template_selected', { template_id: templateId });
   };
 
   // Disclaimer state for accessing the Card Maker Studio
@@ -120,6 +122,8 @@ export const App: React.FC = () => {
       : null
   );
 
+  const lastTrackedPageRef = useRef<AppPage | null>(null);
+
   useEffect(() => {
     const appName = t.common.appName;
     const pageTitleMap: Record<AppPage, string> = {
@@ -132,7 +136,13 @@ export const App: React.FC = () => {
       contact: `${t.contactPage.title} — ${appName}`,
       disclaimer: `${t.disclaimerPage.title} — ${appName}`,
     };
-    document.title = pageTitleMap[currentPage] || t.meta.pageTitle;
+    const nextTitle = pageTitleMap[currentPage] || t.meta.pageTitle;
+    document.title = nextTitle;
+
+    if (lastTrackedPageRef.current !== currentPage) {
+      lastTrackedPageRef.current = currentPage;
+      trackPageView(currentPage, nextTitle);
+    }
   }, [currentPage, t]);
 
   useEffect(() => {

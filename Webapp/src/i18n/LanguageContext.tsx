@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Language, LanguageMeta, Translations } from './types';
 import { en } from './locales/en';
 import { mr } from './locales/mr';
+import { trackEvent } from '../lib/analytics';
 
 export const LANGUAGE_STORAGE_KEY = 'farmer_card_language_v1';
 export const DEFAULT_LANGUAGE: Language = 'en';
@@ -95,6 +96,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const setLanguage = useCallback((nextLang: Language) => {
     if (!isSupportedLanguage(nextLang)) return;
     setLanguageState(nextLang);
+    trackEvent('language_changed', { language: nextLang });
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLang);
     } catch {

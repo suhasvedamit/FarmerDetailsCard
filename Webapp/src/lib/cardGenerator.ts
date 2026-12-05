@@ -210,7 +210,7 @@ export async function generateFrontCardCanvas(
 
   // 1. Photo Frame (Left side matching template) - hidden if no photo is provided
   const px = 36;
-  const py = 152;
+  const py = 220;
   const pw = 191;
   const ph = 241;
   const photoRadius = 16;
@@ -271,7 +271,7 @@ export async function generateFrontCardCanvas(
   const qw = 235;
   const qh = 235;
   const qx = 795;
-  const qy = 180;
+  const qy = 223;
   const qRadius = 12;
 
   // 2. Information Fields List (Middle Section) - only show fields that have data
@@ -287,28 +287,75 @@ export async function generateFrontCardCanvas(
   const farmerIdVal = normalizeFieldValue(record.farmer_id);
 
   const fields = [
-    { label: cardText.frontLabels.name, value: nameVal },
-    { label: cardText.frontLabels.dob, value: dobVal },
-    { label: cardText.frontLabels.gender, value: genderVal },
-    { label: cardText.frontLabels.mobile, value: mobileVal },
-    { label: cardText.frontLabels.pan, value: panVal },
-    { label: cardText.frontLabels.pmKisan, value: pmKisanVal },
-    { label: cardText.frontLabels.aadhaar, value: aadhaarVal },
-    { label: cardText.frontLabels.farmerId, value: farmerIdVal },
+    { label: cardText.frontLabels.farmerId, value: farmerIdVal, isEmphasized: true },
+    { label: cardText.frontLabels.name, value: nameVal, isEmphasized: false },
+    { label: cardText.frontLabels.dob, value: dobVal, isEmphasized: false },
+    { label: cardText.frontLabels.gender, value: genderVal, isEmphasized: false },
+    { label: cardText.frontLabels.mobile, value: mobileVal, isEmphasized: false },
+    { label: cardText.frontLabels.pan, value: panVal, isEmphasized: false },
+    { label: cardText.frontLabels.pmKisan, value: pmKisanVal, isEmphasized: false },
+    { label: cardText.frontLabels.aadhaar, value: aadhaarVal, isEmphasized: false },
   ].filter((field) => field.value.length > 0);
 
-  let cy = 166;
-  const rowGap = 37;
+  const rowGap = 36;
+  const emphasizedRowGap = 41;
   const labelColX = 260;
   const colonColX = 490;
   const valColX = 508;
   const maxLabelW = colonColX - labelColX - 12;
   const widthBeforeQr = qx - valColX - 14;
+  const rawAddress = normalizeFieldValue(record.address);
+
+  // Measure middle content height so fields + address sit vertically centered between header & footer
+  const contentTop = 132;
+  const footerY = CARD_HEIGHT - 54 - 4; // Footer top boundary
+  const targetCenterY = 360;
+  const firstTopOffset = fields.length > 0 ? (fields[0].isEmphasized ? -27 : -22) : -20;
+
+  let relCy = 0;
+  let lastFieldRelY = 0;
+  fields.forEach((field) => {
+    lastFieldRelY = relCy;
+    relCy += field.isEmphasized ? emphasizedRowGap : rowGap;
+  });
+
+  const relAddrY = fields.length > 0 ? relCy + 12 : 0;
+  const computeFirstCy = (blockBottomRel: number): number => {
+    const totalVisualH = blockBottomRel - firstTopOffset;
+    const centeredTop = targetCenterY - totalVisualH / 2;
+    const maxFirstCy = footerY - 8 - blockBottomRel;
+    return Math.round(Math.max(contentTop - firstTopOffset, Math.min(maxFirstCy, centeredTop - firstTopOffset)));
+  };
+
+  let addrFontSize = 25;
+  let addrLineH = 30;
+  let addrLines: string[] = [];
+  let cy = 166;
+
+  if (rawAddress) {
+    ctx.font = `500 ${addrFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
+    addrLines = wrapTextToLines(ctx, rawAddress, 500);
+    let blockBottomRel = relAddrY + Math.max(0, addrLines.length - 1) * addrLineH + 6;
+    cy = computeFirstCy(blockBottomRel);
+
+    // Re-wrap if the centered address sits beside the QR code box
+    const candidateAddrY = cy + relAddrY;
+    if (candidateAddrY - 20 <= qy + qh) {
+      addrLines = wrapTextToLines(ctx, rawAddress, widthBeforeQr);
+      blockBottomRel = relAddrY + Math.max(0, addrLines.length - 1) * addrLineH + 6;
+      cy = computeFirstCy(blockBottomRel);
+    }
+  } else if (fields.length > 0) {
+    const blockBottomRel = lastFieldRelY + 6;
+    cy = computeFirstCy(blockBottomRel);
+  }
 
   fields.forEach((field) => {
+    const isEmphasized = field.isEmphasized;
+
     // Label (auto-scaled slightly if a translation exceeds column width)
     ctx.fillStyle = palette.labelColor;
-    let labelFontSize = 30;
+    let labelFontSize = isEmphasized ? 32 : 30;
     ctx.font = `700 ${labelFontSize}px "Noto Sans Devanagari", Inter, sans-serif`;
     while (labelFontSize > 18 && ctx.measureText(field.label).width > maxLabelW) {
       labelFontSize -= 1;
@@ -317,9 +364,9 @@ export async function generateFrontCardCanvas(
     ctx.textAlign = 'left';
     ctx.fillText(field.label, labelColX, cy);
 
-    // Separator colon (Enhanced 30px font)
+    // Separator colon
     ctx.fillStyle = palette.colonColor;
-    ctx.font = '700 30px Inter, sans-serif';
+    ctx.font = `700 ${isEmphasized ? 32 : 30}px Inter, sans-serif`;
     ctx.fillText(':', colonColX, cy);
 
     // Avoid overlapping the QR box if the row sits beside [qy .. qy + qh]
@@ -328,23 +375,23 @@ export async function generateFrontCardCanvas(
     const valText = field.value;
 
     ctx.fillStyle = palette.valueColor;
-    let valFontSize = 30;
-    ctx.font = `600 ${valFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
+    let valFontSize = isEmphasized ? 38 : 30;
+    const valWeight = isEmphasized ? '800' : '600';
+    ctx.font = `${valWeight} ${valFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
 
     // Scale font size down if text exceeds width so ALL text is shown without cropping
     while (valFontSize > 16 && ctx.measureText(valText).width > availableValW) {
       valFontSize -= 1;
-      ctx.font = `600 ${valFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
+      ctx.font = `${valWeight} ${valFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
     }
 
     // Draw full value without truncation
     ctx.fillText(valText, valColX, cy);
 
-    cy += rowGap;
+    cy += isEmphasized ? emphasizedRowGap : rowGap;
   });
 
   // 3. Address (Enhanced 28px/25px font, full text, never cropped) - hidden if empty
-  const rawAddress = normalizeFieldValue(record.address);
   if (rawAddress) {
     const addrY = fields.length > 0 ? cy + 12 : cy;
     ctx.fillStyle = palette.labelColor;
@@ -361,16 +408,12 @@ export async function generateFrontCardCanvas(
     ctx.font = '700 28px Inter, sans-serif';
     ctx.fillText(':', colonColX, addrY);
 
-    const footerY = CARD_HEIGHT - 54 - 4; // Footer top boundary
     const maxAvailableH = footerY - addrY - 6;
 
     // Keep address clear of QR code if fewer fields pushed address up beside the QR box
     const maxAddrW = addrY - 20 <= qy + qh ? widthBeforeQr : 500;
-    let addrFontSize = 25;
-    let addrLineH = 30;
     ctx.font = `500 ${addrFontSize}px Inter, "Noto Sans Devanagari", sans-serif`;
-
-    let addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
+    addrLines = wrapTextToLines(ctx, rawAddress, maxAddrW);
 
     // If address has many lines, auto-adjust font size & line height so ALL lines fit above the footer
     if (addrLines.length * addrLineH > maxAvailableH) {
@@ -724,14 +767,79 @@ export async function generateBackCardCanvas(
   ctx.save();
   ctx.textAlign = 'center';
 
-  let s2Y = 182;
+  // Precompute relative section heights so back-side content stays vertically centered
+  const headerFontSize = numRows <= 2 ? 21 : 19;
+  const rowHeight = numRows <= 1 ? 42 : numRows === 2 ? 38 : numRows === 3 ? 32 : numRows === 4 ? 28 : 26;
+  const valFontSize = numRows <= 1 ? 25 : numRows === 2 ? 23 : numRows === 3 ? 21 : numRows === 4 ? 19 : 18;
+
+  const landHeaderRelY = 38;
+  const landDividerRelY = landHeaderRelY + 12;
+  const landStartRowRelY = landDividerRelY + (numRows <= 1 ? 32 : 24);
+  const landLastRowRelY = landStartRowRelY + Math.max(0, numRows - 1) * rowHeight;
+  const landTableBottomRelY = landLastRowRelY + (numRows <= 1 ? 16 : 10);
+  const relSeparatorY = Math.max(138, landTableBottomRelY + 14);
+  const relS2Y = hasLandSection ? relSeparatorY + 38 : 0;
+
+  const bankHeaderFontSize = !hasLandSection || numRows <= 2 ? 24 : 22;
+  const bankValFontSize = !hasLandSection || numRows <= 2 ? 26 : 24;
+  const bankColSpan = activeBankCols.length > 0 ? tableWidth / activeBankCols.length : tableWidth;
+  const resolvedBankCols = activeBankCols.map((col, idx) => {
+    const valMaxW = activeBankCols.length === 3
+      ? col.defaultValMaxW
+      : Math.min(520, Math.floor(bankColSpan - 20));
+    const wrappedBank = col.isBankName
+      ? wrapBankNameToLines(ctx, col.value, valMaxW, bankValFontSize)
+      : null;
+    return {
+      ...col,
+      x: activeBankCols.length === 3
+        ? col.defaultX
+        : tableLeft + bankColSpan * (idx + 0.5),
+      headerMaxW: activeBankCols.length === 3
+        ? col.defaultHeaderMaxW
+        : Math.min(480, Math.floor(bankColSpan - 24)),
+      valMaxW,
+      wrappedBank,
+    };
+  });
+
+  const bankHeaderRelY = relS2Y + (!hasLandSection || numRows <= 2 ? 36 : 34);
+  const bankDividerRelY = bankHeaderRelY + 12;
+  const bankValRelY = bankDividerRelY + (!hasLandSection || numRows <= 2 ? 28 : 25);
+
+  let contentBottomRel = 0;
+  if (hasBankSection) {
+    let maxBankBottomRel = bankValRelY + 8;
+    resolvedBankCols.forEach((col) => {
+      if (col.wrappedBank && col.wrappedBank.lines.length > 1) {
+        const b = bankValRelY + (col.wrappedBank.lines.length - 1) * col.wrappedBank.lineH + 8;
+        if (b > maxBankBottomRel) maxBankBottomRel = b;
+      }
+    });
+    contentBottomRel = maxBankBottomRel;
+  } else if (hasLandSection) {
+    contentBottomRel = landLastRowRelY + 8;
+  }
+
+  const backTitleTopOffset = -25;
+  const backTargetCenterY = 356;
+  const backTotalVisualH = contentBottomRel - backTitleTopOffset;
+  const backStartY = (hasLandSection || hasBankSection)
+    ? Math.round(
+        Math.max(
+          162,
+          Math.min(
+            584 - contentBottomRel,
+            backTargetCenterY - backTotalVisualH / 2 - backTitleTopOffset
+          )
+        )
+      )
+    : 182;
+
+  let s2Y = backStartY + relS2Y;
 
   if (hasLandSection) {
-    // Dynamic layout metrics that keep the table UI completely unified and in sync
-    const s1Y = numRows <= 1 ? 182 : numRows <= 2 ? 178 : numRows <= 3 ? 174 : 170;
-    const headerFontSize = numRows <= 2 ? 21 : 19;
-    const rowHeight = numRows <= 1 ? 42 : numRows === 2 ? 38 : numRows === 3 ? 32 : numRows === 4 ? 28 : 26;
-    const valFontSize = numRows <= 1 ? 25 : numRows === 2 ? 23 : numRows === 3 ? 21 : numRows === 4 ? 19 : 18;
+    const s1Y = backStartY;
 
     const landColSpan = tableWidth / activeLandCols.length;
     const resolvedLandCols = activeLandCols.map((col, idx) => ({
@@ -750,7 +858,7 @@ export async function generateBackCardCanvas(
     ctx.fillText(backLabels.landDetailsTitle, centerX, s1Y);
 
     // Table Header (No background, clean text)
-    const tableHeaderY = s1Y + 38;
+    const tableHeaderY = s1Y + landHeaderRelY;
     ctx.fillStyle = palette.tableHeaderColor;
     resolvedLandCols.forEach((col) => {
       drawFittedText(
@@ -765,7 +873,7 @@ export async function generateBackCardCanvas(
     });
 
     // Divider line between table header and table body
-    const tableDividerY = tableHeaderY + 12;
+    const tableDividerY = s1Y + landDividerRelY;
     ctx.strokeStyle = palette.tableDividerColor;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -774,7 +882,7 @@ export async function generateBackCardCanvas(
     ctx.stroke();
 
     // Table Data Rows
-    const startRowY = tableDividerY + (numRows <= 1 ? 32 : 24);
+    const startRowY = s1Y + landStartRowRelY;
 
     landRows.forEach((row, i) => {
       const rY = startRowY + i * rowHeight;
@@ -788,9 +896,7 @@ export async function generateBackCardCanvas(
     });
 
     if (hasBankSection) {
-      const tableBottomY = startRowY + ((numRows - 1) * rowHeight) + (numRows <= 1 ? 16 : 10);
-      const separatorY = Math.max(320, tableBottomY + 12);
-      s2Y = separatorY + 34;
+      const separatorY = s1Y + relSeparatorY;
 
       // Subtle separator line between Land and Bank sections
       ctx.strokeStyle = palette.sectionSeparatorColor;
@@ -803,26 +909,9 @@ export async function generateBackCardCanvas(
   }
 
   if (hasBankSection) {
-    const bankHeaderFontSize = !hasLandSection || numRows <= 2 ? 24 : 22;
-    const bankValFontSize = !hasLandSection || numRows <= 2 ? 26 : 24;
-
     ctx.fillStyle = palette.sectionTitleColor;
     ctx.font = '700 34px "Noto Sans Devanagari", Inter, sans-serif';
     ctx.fillText(backLabels.bankDetailsTitle, centerX, s2Y);
-
-    const bankColSpan = tableWidth / activeBankCols.length;
-    const resolvedBankCols = activeBankCols.map((col, idx) => ({
-      ...col,
-      x: activeBankCols.length === 3
-        ? col.defaultX
-        : tableLeft + bankColSpan * (idx + 0.5),
-      headerMaxW: activeBankCols.length === 3
-        ? col.defaultHeaderMaxW
-        : Math.min(480, Math.floor(bankColSpan - 24)),
-      valMaxW: activeBankCols.length === 3
-        ? col.defaultValMaxW
-        : Math.min(520, Math.floor(bankColSpan - 20)),
-    }));
 
     // Bank Header (No background, clean text)
     const bankHeaderY = s2Y + (!hasLandSection || numRows <= 2 ? 36 : 34);
@@ -853,16 +942,15 @@ export async function generateBackCardCanvas(
     ctx.fillStyle = palette.tableValueColor;
 
     resolvedBankCols.forEach((col) => {
-      if (col.isBankName) {
-        const wrappedBank = wrapBankNameToLines(ctx, col.value, col.valMaxW, bankValFontSize);
-        wrappedBank.lines.forEach((line, idx) => {
+      if (col.isBankName && col.wrappedBank) {
+        col.wrappedBank.lines.forEach((line, idx) => {
           drawFittedText(
             ctx,
             line,
             col.x,
-            bankValY + idx * wrappedBank.lineH,
+            bankValY + idx * col.wrappedBank!.lineH,
             col.valMaxW,
-            wrappedBank.fontSize,
+            col.wrappedBank!.fontSize,
             '"Noto Sans Devanagari", Inter, sans-serif'
           );
         });

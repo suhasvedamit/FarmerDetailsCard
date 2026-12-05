@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -86,6 +87,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const nextResolved = resolveThemeValue(nextTheme, getSystemTheme());
       applyThemeToDocument(nextResolved);
       setThemeState(nextTheme);
+      trackEvent('theme_changed', { theme: nextTheme });
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
       } catch {

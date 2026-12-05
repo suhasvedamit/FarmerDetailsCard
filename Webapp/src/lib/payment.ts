@@ -1,5 +1,6 @@
 import { FarmerRecord } from '../types';
 import { savePaymentRecord } from './supabase';
+import { trackEvent } from './analytics';
 
 export interface RazorpaySuccessResponse {
   razorpay_payment_id: string;
@@ -273,6 +274,11 @@ export async function openRazorpayCheckout({
       description: `Farmer ID Card Download — ${record.farmer_name || 'AgriStack Card'}`,
       image: `${window.location.origin}/logo.png`,
       handler: function (response: RazorpaySuccessResponse) {
+        trackEvent('purchase', {
+          transaction_id: response.razorpay_payment_id,
+          currency: 'INR',
+          value: amountInr,
+        });
         try {
           const paymentRecord = saveCardPayment(record, response, amountInr);
           onSuccess(response, paymentRecord);
@@ -300,6 +306,7 @@ export async function openRazorpayCheckout({
       modal: {
         confirm_close: true,
         ondismiss: function () {
+          trackEvent('checkout_dismissed', { currency: 'INR', value: amountInr });
           onDismiss?.();
         },
       },
@@ -313,9 +320,15 @@ export async function openRazorpayCheckout({
         resp?.error?.message ||
         'Payment was declined or cancelled.';
       console.error('[Razorpay] Payment failed:', resp?.error);
+      trackEvent('payment_failed', {
+        currency: 'INR',
+        value: amountInr,
+        reason: String(resp?.error?.reason || 'unknown').slice(0, 80),
+      });
       onFailure?.(new Error(errDetail));
     });
     rzp.open();
+    trackEvent('begin_checkout', { currency: 'INR', value: amountInr });
     return true;
   } catch (err: any) {
     console.error('[Razorpay] Failed to open checkout modal:', err);
