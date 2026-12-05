@@ -12,7 +12,7 @@
       try {
         var stored = localStorage.getItem('card_studio_theme_v1');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var isDark = stored === 'dark' || ((stored === 'system' || !stored) && prefersDark);
+        var isDark = stored === 'dark' || (stored === 'system' && prefersDark);
         if (isDark) {
           document.documentElement.classList.add('dark');
           document.documentElement.style.colorScheme = 'dark';

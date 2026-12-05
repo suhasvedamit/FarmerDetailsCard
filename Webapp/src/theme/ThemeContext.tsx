@@ -4,6 +4,7 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'card_studio_theme_v1';
+export const DEFAULT_THEME: ThemePreference = 'light';
 
 function isValidThemePreference(value: unknown): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system';
@@ -17,7 +18,7 @@ function getSystemTheme(): ResolvedTheme {
 }
 
 function resolveInitialTheme(): ThemePreference {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return DEFAULT_THEME;
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (isValidThemePreference(stored)) {
@@ -26,7 +27,7 @@ function resolveInitialTheme(): ThemePreference {
   } catch {
     // ignore storage read errors
   }
-  return 'system';
+  return DEFAULT_THEME;
 }
 
 function resolveThemeValue(theme: ThemePreference, systemTheme: ResolvedTheme): ResolvedTheme {
