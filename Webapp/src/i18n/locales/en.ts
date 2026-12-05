@@ -29,6 +29,9 @@ export const en: Translations = {
     preview: 'Preview',
     languageLabel: 'Language',
     selectLanguageAria: 'Select language',
+    themeLabel: 'Theme',
+    switchToDarkAria: 'Switch to dark theme',
+    switchToLightAria: 'Switch to light theme',
   },
   header: {
     brandSubtitle: 'Multi-Card & CSC Print Studio',

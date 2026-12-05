@@ -4,6 +4,7 @@ import logoImg from '../assets/logo.png';
 import { AppPage, getPageUrl } from '../lib/navigation';
 import { useLanguage } from '../i18n';
 import { LanguageSelector } from './LanguageSelector';
+import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
   currentPage: AppPage;
@@ -30,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
   };
 
   return (
-    <header className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-800 text-white shadow-md sticky top-0 z-40 border-b border-emerald-700/60 print:hidden">
+    <header className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-800 dark:from-slate-950 dark:via-emerald-950 dark:to-slate-900 text-white shadow-md sticky top-0 z-40 border-b border-emerald-700/60 dark:border-emerald-800/50 print:hidden">
       <div className="max-w-7xl mx-auto px-4 py-2.5 sm:py-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Logo & Brand */}
         <a
@@ -74,6 +75,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             })}
           </nav>
 
+          <ThemeToggle variant="header" />
+
           <LanguageSelector variant="header" />
 
           <a
@@ -103,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-emerald-900/95 border-t border-emerald-700/60 px-4 py-3 animate-fadeIn">
+        <div className="md:hidden bg-emerald-900/95 dark:bg-slate-900/95 border-t border-emerald-700/60 dark:border-slate-800 px-4 py-3 animate-fadeIn">
           <div className="flex flex-wrap gap-2">
             {navItems.map((item) => {
               const isActive = currentPage === item.page;

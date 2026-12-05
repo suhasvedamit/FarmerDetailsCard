@@ -42,10 +42,10 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   const buttonClasses =
     variant === 'header'
-      ? 'bg-emerald-950/50 hover:bg-emerald-700/70 text-emerald-50 border border-emerald-500/40'
-      : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200';
+      ? 'bg-emerald-950/50 hover:bg-emerald-700/70 text-emerald-50 border border-emerald-500/40 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 dark:border-emerald-500/30'
+      : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700';
 
-  const iconClasses = variant === 'header' ? 'text-emerald-200' : 'text-emerald-700';
+  const iconClasses = variant === 'header' ? 'text-emerald-200' : 'text-emerald-700 dark:text-emerald-400';
 
   return (
     <div ref={containerRef} className={`relative inline-block ${className}`}>
@@ -72,9 +72,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         <div
           role="listbox"
           aria-label={t.common.selectLanguageAria}
-          className="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-xl border border-slate-200 shadow-xl py-1 z-50 text-slate-800 animate-fadeIn"
+          className="absolute right-0 top-full mt-1.5 w-44 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl py-1 z-50 text-slate-800 dark:text-slate-100 animate-fadeIn"
         >
-          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
             {t.common.languageLabel}
           </div>
           {languages.map((item) => {
@@ -91,17 +91,17 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs transition cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-50 text-emerald-900 font-bold'
-                    : 'text-slate-700 hover:bg-slate-50 font-medium'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
                 }`}
               >
                 <div className="flex flex-col">
                   <span>{item.nativeName}</span>
                   {item.nativeName !== item.name && (
-                    <span className="text-[10px] text-slate-400 font-normal">{item.name}</span>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">{item.name}</span>
                   )}
                 </div>
-                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
               </button>
             );
           })}

@@ -34,7 +34,7 @@ const ContactPage = lazy(() => import('./components/pages/ContactPage').then((m)
 const DisclaimerPage = lazy(() => import('./components/pages/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })));
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+  <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
     <div className="flex flex-col items-center gap-3">
       <div className="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
     </div>

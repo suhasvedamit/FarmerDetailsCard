@@ -225,9 +225,9 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
 
   const renderGenerateActionCard = (wrapperClassName = '') => (
     <div
-      className={`bg-emerald-50/90 rounded-2xl border border-emerald-200 p-4 space-y-3 shadow-sm ${wrapperClassName}`}
+      className={`bg-emerald-50/90 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 p-4 space-y-3 shadow-sm ${wrapperClassName}`}
     >
-      <div className="bg-white rounded-xl border border-emerald-100 p-2.5">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-emerald-100 dark:border-emerald-900/60 p-2.5">
         <BackgroundSelector
           selectedTemplateId={selectedTemplateId}
           onChange={handleTemplateChange}
@@ -259,7 +259,7 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
       />
 
       <div
-        className={`min-h-screen flex flex-col bg-slate-50 text-slate-800 transition-opacity duration-300 ${
+        className={`min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-opacity duration-300 ${
           !hasAcceptedDisclaimer
             ? 'invisible pointer-events-none select-none max-h-screen overflow-hidden'
             : 'opacity-100'
@@ -270,10 +270,10 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
 
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
           {/* Workspace Intro Strip & Breadcrumb */}
-          <div className="bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-5 py-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="space-y-1">
               <nav
-                className="flex items-center space-x-1.5 text-sm text-slate-500"
+                className="flex items-center space-x-1.5 text-sm text-slate-500 dark:text-slate-400"
                 aria-label={t.pageLayout.breadcrumbAria}
               >
                 <a
@@ -283,17 +283,17 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
                     e.preventDefault();
                     onNavigate('home');
                   }}
-                  className="hover:text-emerald-700 transition flex items-center space-x-1 font-medium"
+                  className="hover:text-emerald-700 dark:hover:text-emerald-400 transition flex items-center space-x-1 font-medium"
                 >
                   <Home className="w-4 h-4" />
                   <span>{t.common.home}</span>
                 </a>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-                <span className="text-emerald-800 font-bold">
+                <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-600" />
+                <span className="text-emerald-800 dark:text-emerald-400 font-bold">
                   {t.createCard.breadcrumbStudio}
                 </span>
               </nav>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {t.createCard.pageTitle}
               </h1>
             </div>
@@ -312,15 +312,15 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
           {/* Divider between PDF auto-extract upload and manual/editable form */}
           <div className="relative flex items-center justify-center">
             <div className="absolute inset-0 flex items-center" aria-hidden="true">
-              <div className="w-full border-t border-slate-200" />
+              <div className="w-full border-t border-slate-200 dark:border-slate-800" />
             </div>
             <span
               className={`relative px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider whitespace-nowrap ${
                 isProcessing
-                  ? 'bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5'
+                  ? 'bg-amber-50 dark:bg-amber-950/90 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 inline-flex items-center gap-1.5'
                   : dataSource === 'pdf'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-slate-50 text-slate-500'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/90 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400'
               }`}
             >
               {isProcessing ? (
@@ -406,14 +406,14 @@ export const CreateCardPage: React.FC<CreateCardPageProps> = ({
                 className="absolute inset-0 z-20 cursor-not-allowed flex items-start justify-center pt-10 sm:pt-16 px-4"
                 aria-live="polite"
               >
-                <div className="sticky top-24 bg-white/95 backdrop-blur-sm border border-emerald-200 shadow-lg rounded-2xl px-5 py-3.5 max-w-md w-full text-center space-y-1">
-                  <div className="flex items-center justify-center gap-2 text-emerald-900 font-bold text-sm sm:text-base">
-                    <Loader2 className="w-4 h-4 animate-spin text-emerald-600 shrink-0" />
+                <div className="sticky top-24 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-emerald-200 dark:border-emerald-800 shadow-lg rounded-2xl px-5 py-3.5 max-w-md w-full text-center space-y-1">
+                  <div className="flex items-center justify-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold text-sm sm:text-base">
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{t.createCard.overlayTitle}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                     {progressMsg || t.createCard.overlayFallbackMsg}{' '}
-                    <span className="font-mono font-semibold text-emerald-700">
+                    <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                       ({progressPct}%)
                     </span>
                   </p>

@@ -656,31 +656,31 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto max-h-[94vh]">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col my-auto max-h-[94vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-100 bg-slate-50/70">
+        <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 flex items-center justify-center font-bold">
               <Crop className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="font-bold text-slate-800 text-lg">{t.photoEditorModal.title}</h3>
+                <h3 className="font-bold text-slate-800 dark:text-white text-lg">{t.photoEditorModal.title}</h3>
                 {sourceMode === 'pdf' && (
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center space-x-1">
-                    <FileText className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full flex items-center space-x-1">
+                    <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.photoEditorModal.wholePdfBadge}</span>
                   </span>
                 )}
               </div>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t.photoEditorModal.subtitle}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/50 transition"
+            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-200/50 dark:hover:bg-slate-800 transition"
             aria-label={t.common.close}
           >
             <X className="w-5 h-5" />
@@ -689,16 +689,16 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
 
         {/* Source Mode Selector Banner if PDF is available */}
         {pdfPageImageUrl && (
-          <div className="bg-slate-100/90 border-b border-slate-200 px-6 py-2.5 flex items-center justify-between flex-wrap gap-2 text-sm">
+          <div className="bg-slate-100/90 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 px-6 py-2.5 flex items-center justify-between flex-wrap gap-2 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-slate-600">{t.photoEditorModal.docSourceLabel}</span>
+              <span className="font-semibold text-slate-600 dark:text-slate-300">{t.photoEditorModal.docSourceLabel}</span>
               <button
                 type="button"
                 onClick={() => handleSwitchSource('pdf')}
                 className={`px-3 py-1.5 rounded-md font-bold transition flex items-center space-x-1.5 ${
                   sourceMode === 'pdf'
                     ? 'bg-emerald-700 text-white shadow-sm'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <FileText className="w-4 h-4" />
@@ -711,7 +711,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                   className={`px-3 py-1.5 rounded-md font-bold transition flex items-center space-x-1.5 ${
                     sourceMode === 'extracted'
                       ? 'bg-emerald-700 text-white shadow-sm'
-                      : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <ImageIcon className="w-4 h-4" />
@@ -726,19 +726,19 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                   <button
                     type="button"
                     onClick={handleFocusDetectedPhoto}
-                    className="text-xs sm:text-sm text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-300 font-bold px-2.5 py-1.5 rounded-md transition flex items-center space-x-1"
+                    className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 font-bold px-2.5 py-1.5 rounded-md transition flex items-center space-x-1"
                     title={t.photoEditorModal.focusPhotoBoxTitle}
                   >
-                    <Target className="w-4 h-4 text-emerald-600" />
+                    <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.photoEditorModal.focusPhotoBox}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleFitWholePage}
-                    className="text-xs sm:text-sm text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 font-semibold px-2.5 py-1.5 rounded-md transition flex items-center space-x-1"
+                    className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold px-2.5 py-1.5 rounded-md transition flex items-center space-x-1"
                     title={t.photoEditorModal.viewEntirePageTitle}
                   >
-                    <Eye className="w-4 h-4 text-slate-500" />
+                    <Eye className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                     <span>{t.photoEditorModal.viewEntirePage}</span>
                   </button>
                 </>
@@ -863,13 +863,13 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
             {/* Right Column: Controls, Minimap & Live Card Preview */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
               {/* Zoom & Scale Slider */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold text-slate-700 flex items-center space-x-1.5">
-                    <ZoomIn className="w-4 h-4 text-emerald-600" />
+                  <label className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
+                    <ZoomIn className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.photoEditorModal.zoomScaleLabel}</span>
                   </label>
-                  <span className="text-sm font-mono font-bold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
+                  <span className="text-sm font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950 px-2 py-0.5 rounded">
                     {Math.round(zoom * 100)}%
                   </span>
                 </div>
@@ -877,7 +877,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                 <div className="flex items-center space-x-3">
                   <button
                     onClick={() => setZoom(prev => Math.max(minZoomValue, Number((prev - getZoomStep(prev)).toFixed(2))))}
-                    className="p-1.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 transition"
+                    className="p-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition"
                     title={t.photoEditorModal.zoomOutTitle}
                   >
                     <ZoomOut className="w-4 h-4" />
@@ -889,11 +889,11 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                     step="0.05"
                     value={zoom}
                     onChange={e => setZoom(parseFloat(e.target.value))}
-                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
+                    className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                   />
                   <button
                     onClick={() => setZoom(prev => Math.min(maxZoomValue, Number((prev + getZoomStep(prev)).toFixed(2))))}
-                    className="p-1.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 transition"
+                    className="p-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition"
                     title={t.photoEditorModal.zoomInTitle}
                   >
                     <ZoomIn className="w-4 h-4" />
@@ -901,63 +901,63 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                 </div>
 
                 {sourceMode === 'pdf' ? (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600">
-                    <span className="text-xs text-slate-400 mr-0.5">{t.photoEditorModal.presetsLabel}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="text-xs text-slate-400 dark:text-slate-500 mr-0.5">{t.photoEditorModal.presetsLabel}</span>
                     <button
                       type="button"
                       onClick={handleFitWholePage}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       {t.photoEditorModal.fitPageBtn}
                     </button>
                     <button
                       type="button"
                       onClick={handleFocusDetectedPhoto}
-                      className="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 font-bold transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 font-bold transition"
                     >
                       {t.photoEditorModal.photoBoxBtn}
                     </button>
                     <button
                       type="button"
                       onClick={alignToBottom}
-                      className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold transition flex items-center space-x-1"
+                      className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-bold transition flex items-center space-x-1"
                       title={t.photoEditorModal.alignBottomTitle}
                     >
-                      <ArrowDownToLine className="w-3.5 h-3.5 text-emerald-600" />
+                      <ArrowDownToLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>{t.photoEditorModal.alignBottomBtn}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(6.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       600%
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(12.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       1200%
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(20.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       2000%
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600">
-                    <span className="text-xs text-slate-400 mr-0.5">{t.photoEditorModal.presetsLabel}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="text-xs text-slate-400 dark:text-slate-500 mr-0.5">{t.photoEditorModal.presetsLabel}</span>
                     <button
                       type="button"
                       onClick={alignToBottom}
-                      className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold transition flex items-center space-x-1"
+                      className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-bold transition flex items-center space-x-1"
                       title={t.photoEditorModal.alignBottomTitle}
                     >
-                      <ArrowDownToLine className="w-3.5 h-3.5 text-emerald-600" />
+                      <ArrowDownToLine className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>{t.photoEditorModal.alignBottomBtn}</span>
                     </button>
                     <button
@@ -967,35 +967,35 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                         setPanX(0);
                         setPanY(0);
                       }}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       {t.photoEditorModal.center100Btn}
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(1.5)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       150%
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(3.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       300%
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(5.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       500%
                     </button>
                     <button
                       type="button"
                       onClick={() => setZoom(8.0)}
-                      className="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 transition"
+                      className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       800%
                     </button>
@@ -1005,20 +1005,20 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
 
               {/* PDF Document Page Minimap / Overview */}
               {sourceMode === 'pdf' && pdfPageImageUrl && (
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs sm:text-sm font-bold text-slate-700 flex items-center space-x-1.5">
-                      <FileText className="w-4 h-4 text-emerald-600" />
+                    <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
+                      <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>{t.photoEditorModal.pdfOverviewLabel}</span>
                     </span>
-                    <span className="text-xs text-slate-500">{t.photoEditorModal.clickAnywhereHint}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{t.photoEditorModal.clickAnywhereHint}</span>
                   </div>
 
                   <div className="flex items-center justify-center">
                     <div
                       ref={minimapRef}
                       onClick={handleMinimapClick}
-                      className="relative border-2 border-slate-300 rounded-lg overflow-hidden shadow-sm cursor-crosshair bg-white hover:border-emerald-500 transition select-none"
+                      className="relative border-2 border-slate-300 dark:border-slate-600 rounded-lg overflow-hidden shadow-sm cursor-crosshair bg-white hover:border-emerald-500 transition select-none"
                       style={{ width: '130px', aspectRatio: '1 / 1.414' }}
                       title={t.photoEditorModal.minimapTitle}
                     >
@@ -1046,30 +1046,30 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
               )}
 
               {/* Orientation & Guides */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
                 <div>
-                  <span className="text-sm font-bold text-slate-700 block mb-1.5">{t.photoEditorModal.rotateFlipLabel}</span>
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-200 block mb-1.5">{t.photoEditorModal.rotateFlipLabel}</span>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       onClick={rotateCounterClockwise}
-                      className="flex items-center justify-center space-x-1 px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg shadow-sm transition"
+                      className="flex items-center justify-center space-x-1 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-lg shadow-sm transition"
                     >
-                      <RotateCcw className="w-4 h-4 text-slate-500" />
+                      <RotateCcw className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                       <span>-90°</span>
                     </button>
                     <button
                       onClick={rotateClockwise}
-                      className="flex items-center justify-center space-x-1 px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg shadow-sm transition"
+                      className="flex items-center justify-center space-x-1 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-lg shadow-sm transition"
                     >
-                      <RotateCw className="w-4 h-4 text-slate-500" />
+                      <RotateCw className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                       <span>+90°</span>
                     </button>
                     <button
                       onClick={toggleFlip}
                       className={`flex items-center justify-center space-x-1 px-2.5 py-1.5 border text-sm font-semibold rounded-lg shadow-sm transition ${
                         flipH
-                          ? 'bg-emerald-100/80 border-emerald-400 text-emerald-800'
-                          : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
+                          ? 'bg-emerald-100/80 dark:bg-emerald-950/80 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       <FlipHorizontal className="w-4 h-4" />
@@ -1078,26 +1078,26 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200/80">
-                  <span className="text-sm font-bold text-slate-700 block mb-1.5">{t.photoEditorModal.alignmentGuidesLabel}</span>
+                <div className="pt-2 border-t border-slate-200/80 dark:border-slate-700">
+                  <span className="text-sm font-bold text-slate-700 dark:text-slate-200 block mb-1.5">{t.photoEditorModal.alignmentGuidesLabel}</span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setShowFaceGuide(!showFaceGuide)}
                       className={`flex items-center justify-center space-x-1.5 px-2.5 py-1.5 border text-sm font-semibold rounded-lg transition ${
                         showFaceGuide
-                          ? 'bg-emerald-100/80 border-emerald-400 text-emerald-800'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          ? 'bg-emerald-100/80 dark:bg-emerald-950/80 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <ScanFace className="w-4 h-4 text-emerald-600" />
+                      <ScanFace className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>{t.photoEditorModal.faceOvalBtn}</span>
                     </button>
                     <button
                       onClick={() => setShowGrid(!showGrid)}
                       className={`flex items-center justify-center space-x-1.5 px-2.5 py-1.5 border text-sm font-semibold rounded-lg transition ${
                         showGrid
-                          ? 'bg-emerald-100/80 border-emerald-400 text-emerald-800'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          ? 'bg-emerald-100/80 dark:bg-emerald-950/80 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       <span>{t.photoEditorModal.grid3x3Btn}</span>
@@ -1107,19 +1107,19 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
               </div>
 
               {/* Live ID Card Preview Thumbnail */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-700 flex items-center space-x-1">
+                  <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block mr-1"></span>
                     {t.photoEditorModal.liveCardResultLabel}
                   </span>
-                  <span className="text-xs text-slate-500">{t.photoEditorModal.realtimeAppearance}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{t.photoEditorModal.realtimeAppearance}</span>
                 </div>
 
-                <div className="bg-white rounded-lg p-2.5 border border-slate-200 shadow-sm flex items-center space-x-3">
+                <div className="bg-white dark:bg-slate-900 rounded-lg p-2.5 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center space-x-3">
                   {/* Photo thumbnail inside card mini box */}
                   <div
-                    className="w-14 bg-slate-100 rounded-md overflow-hidden border border-emerald-700 shadow-inner flex-shrink-0"
+                    className="w-14 bg-slate-100 dark:bg-slate-800 rounded-md overflow-hidden border border-emerald-700 shadow-inner flex-shrink-0"
                     style={{ aspectRatio: `${TARGET_ASPECT}` }}
                   >
                     {livePreviewUrl ? (
@@ -1131,13 +1131,13 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                     )}
                   </div>
                   <div className="text-xs sm:text-sm overflow-hidden space-y-0.5">
-                    <p className="font-bold text-slate-800 truncate text-sm">
+                    <p className="font-bold text-slate-800 dark:text-white truncate text-sm">
                       {farmerName || t.photoEditorModal.farmerNameFallback}
                     </p>
-                    <p className="text-xs font-mono text-emerald-800 font-semibold truncate">
+                    <p className="text-xs font-mono text-emerald-800 dark:text-emerald-400 font-semibold truncate">
                       ID: {farmerId || 'IDFARMER123'}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {t.photoEditorModal.cropTip}
                     </p>
                   </div>
@@ -1155,16 +1155,16 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg shadow-sm transition flex items-center space-x-1.5"
+                  className="px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold rounded-lg shadow-sm transition flex items-center space-x-1.5"
                 >
-                  <Upload className="w-4 h-4 text-slate-500" />
+                  <Upload className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   <span>{t.photoEditorModal.uploadDifferentBtn}</span>
                 </button>
 
                 {sourceMode === 'custom' && (
                   <button
                     onClick={handleRevertToOriginal}
-                    className="px-3.5 py-2 bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 text-sm font-semibold rounded-lg shadow-sm transition"
+                    className="px-3.5 py-2 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 text-sm font-semibold rounded-lg shadow-sm transition"
                   >
                     {t.photoEditorModal.revertToPdfBtn}
                   </button>
@@ -1175,8 +1175,8 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <p className="text-sm text-slate-500 hidden sm:block">
+        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <p className="text-sm text-slate-500 dark:text-slate-400 hidden sm:block">
             {sourceMode === 'pdf'
               ? t.photoEditorModal.footerPdfNote
               : t.photoEditorModal.footerDirectNote}
@@ -1184,7 +1184,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
           <div className="flex items-center space-x-2.5 ml-auto">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold rounded-lg transition"
+              className="px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold rounded-lg transition"
             >
               {t.common.cancel}
             </button>

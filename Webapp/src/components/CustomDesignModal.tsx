@@ -122,21 +122,21 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
           }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
-          className={`rounded-xl border p-2.5 bg-white transition ${
-            isDragOver ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'
+          className={`rounded-xl border p-2.5 bg-white dark:bg-slate-900 transition ${
+            isDragOver ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-700'
           }`}
         >
           <div className="flex items-center gap-3">
             <img
               src={imageUrl}
               alt={label}
-              className="w-20 h-[50px] rounded-lg border border-slate-200 object-cover bg-slate-50 flex-shrink-0"
+              className="w-20 h-[50px] rounded-lg border border-slate-200 dark:border-slate-700 object-cover bg-slate-50 dark:bg-slate-800 flex-shrink-0"
             />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-800 truncate">{label}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{label}</span>
                 {dimensionsLabel && (
-                  <span className="text-[10px] font-medium text-slate-500 whitespace-nowrap">
+                  <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
                     {dimensionsLabel}
                   </span>
                 )}
@@ -145,7 +145,7 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition cursor-pointer"
+                  className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition cursor-pointer"
                 >
                   {t.customDesignModal.replaceBtn}
                 </button>
@@ -153,7 +153,7 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
                   <button
                     type="button"
                     onClick={onClear}
-                    className="px-2 py-1 rounded-md text-rose-600 hover:bg-rose-50 text-[11px] font-semibold transition cursor-pointer"
+                    className="px-2 py-1 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-[11px] font-semibold transition cursor-pointer"
                   >
                     {t.customDesignModal.removeBtn}
                   </button>
@@ -163,9 +163,9 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
           </div>
 
           {/* Image Fit Mode Pills */}
-          <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100">
-            <span className="text-[11px] font-semibold text-slate-500">{t.customDesignModal.imageFitLabel}</span>
-            <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+          <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{t.customDesignModal.imageFitLabel}</span>
+            <div className="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
               {fitModeOptions.map((opt) => (
                 <button
                   key={opt.value}
@@ -175,7 +175,7 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
                   className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer ${
                     fitMode === opt.value
                       ? 'bg-emerald-700 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -195,18 +195,18 @@ const DesignImageDropSlot: React.FC<ImageDropSlotProps> = ({
           onDrop={handleDrop}
           className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition ${
             isDragOver
-              ? 'border-emerald-600 bg-emerald-50/70'
-              : 'border-slate-300 hover:border-emerald-500 bg-white hover:bg-emerald-50/30'
+              ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/50'
+              : 'border-slate-300 dark:border-slate-700 hover:border-emerald-500 bg-white dark:bg-slate-900 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/30'
           }`}
         >
           <div className="flex flex-col items-center space-y-1.5">
-            <div className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
               <Upload className="w-4 h-4" />
             </div>
-            <div className="text-xs font-semibold text-slate-700">
-              <span className="text-emerald-700 underline">{t.customDesignModal.chooseImage}</span> {t.customDesignModal.orDragDrop}
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span className="text-emerald-700 dark:text-emerald-400 underline">{t.customDesignModal.chooseImage}</span> {t.customDesignModal.orDragDrop}
             </div>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">
               {helperText || t.customDesignModal.defaultDropHelper}
             </p>
           </div>
@@ -653,26 +653,26 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
 
   const modalContent = (
     <div
-      className="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[70] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 bg-slate-900/65 dark:bg-slate-950/80 backdrop-blur-sm z-[70] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-design-modal-title"
     >
-      <div className="bg-white rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto flex flex-col max-h-[94vh]">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-6xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto flex flex-col max-h-[94vh]">
         {/* Header */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
               <Palette className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h3
                 id="custom-design-modal-title"
-                className="font-extrabold text-slate-900 text-sm sm:text-base truncate"
+                className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base truncate"
               >
                 {editingTemplate ? t.customDesignModal.editTitle : t.customDesignModal.createTitle}
               </h3>
-              <p className="text-[11px] text-slate-500 truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {t.customDesignModal.subtitle}
               </p>
             </div>
@@ -682,10 +682,10 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
             <button
               type="button"
               onClick={downloadCardLayoutGuidePng}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
               title={t.customDesignModal.downloadGuideTitle}
             >
-              <Download className="w-3.5 h-3.5 text-emerald-700" />
+              <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
               <span className="hidden sm:inline">{t.customDesignModal.downloadGuideBtn}</span>
               <span className="sm:hidden">{t.customDesignModal.downloadGuideShort}</span>
             </button>
@@ -695,7 +695,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               onClick={onClose}
               disabled={isSaving}
               aria-label={t.common.close}
-              className="text-slate-400 hover:text-slate-700 rounded-lg p-1.5 hover:bg-slate-200/70 transition cursor-pointer"
+              className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg p-1.5 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -711,7 +711,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="custom-design-name"
-                  className="text-xs font-bold text-slate-700 block"
+                  className="text-xs font-bold text-slate-700 dark:text-slate-300 block"
                 >
                   {t.customDesignModal.designNameLabel}
                 </label>
@@ -722,18 +722,18 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                   onChange={(e) => setDesignName(e.target.value)}
                   maxLength={40}
                   placeholder={t.customDesignModal.designNamePlaceholder}
-                  className="w-full px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                  className="w-full px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               {/* Front Side Upload */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     <span>{t.customDesignModal.frontSideLabel}</span>
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
                     {t.customDesignModal.requiredBadge}
                   </span>
                 </div>
@@ -753,16 +753,16 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               </div>
 
               {/* Back Side Upload / Mode */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-800 flex items-center space-x-1.5">
-                    <RefreshCw className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+                    <RefreshCw className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     <span>{t.customDesignModal.backSideLabel}</span>
                   </span>
                 </div>
 
                 {/* Back Mode Selector */}
-                <div className="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+                <div className="grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => {
@@ -772,7 +772,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       backMode === 'separate'
                         ? 'bg-emerald-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {t.customDesignModal.backModeUpload}
@@ -786,7 +786,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       backMode === 'same_as_front'
                         ? 'bg-emerald-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {t.customDesignModal.backModeSameAsFront}
@@ -800,7 +800,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       backMode === 'blank'
                         ? 'bg-emerald-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {t.customDesignModal.backModeBlank}
@@ -824,36 +824,36 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                 )}
 
                 {backMode === 'same_as_front' && (
-                  <p className="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
                     {t.customDesignModal.sameAsFrontNote}
                   </p>
                 )}
 
                 {backMode === 'blank' && (
-                  <p className="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
                     {t.customDesignModal.cleanBlankNote}
                   </p>
                 )}
               </div>
 
               {/* Text & Card Appearance Options */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-                <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-3">
+                <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>{t.customDesignModal.appearanceTitle}</span>
                 </div>
 
                 {/* Text Color Theme */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-600">{t.customDesignModal.textColorLabel}</span>
-                  <div className="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{t.customDesignModal.textColorLabel}</span>
+                  <div className="inline-flex bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
                     <button
                       type="button"
                       onClick={() => setTextTheme('dark')}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                         textTheme === 'dark'
-                          ? 'bg-slate-900 text-white shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-slate-900 dark:bg-slate-700 text-white shadow-sm'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {t.customDesignModal.darkText}
@@ -864,7 +864,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                         textTheme === 'light'
                           ? 'bg-emerald-700 text-white shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {t.customDesignModal.lightText}
@@ -874,10 +874,10 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
 
                 {/* Content Readability Backdrop */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-600">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                     {t.customDesignModal.readabilityPanelLabel}
                   </span>
-                  <div className="inline-flex bg-white p-0.5 rounded-lg border border-slate-200">
+                  <div className="inline-flex bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
                     {(
                       [
                         { value: 'none', label: t.customDesignModal.panelNone },
@@ -892,7 +892,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                         className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                           contentBackdrop === opt.value
                             ? 'bg-emerald-700 text-white shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {opt.label}
@@ -903,7 +903,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
 
                 {/* Outer Border Color */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-600">{t.customDesignModal.cardBorderLabel}</span>
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{t.customDesignModal.cardBorderLabel}</span>
                   <div className="flex items-center gap-1.5 flex-wrap justify-end">
                     {borderPresets.map((preset) => {
                       const active = borderColor.toLowerCase() === preset.value.toLowerCase();
@@ -915,19 +915,19 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                           title={preset.label}
                           className={`px-2 py-1 rounded-md text-[10px] font-bold border flex items-center space-x-1 transition cursor-pointer ${
                             active
-                              ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500/30'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                              ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 ring-1 ring-emerald-500/30'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
                           }`}
                         >
                           <span
-                            className={`w-2.5 h-2.5 rounded-full border border-slate-300 ${preset.swatchClass}`}
+                            className={`w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-slate-600 ${preset.swatchClass}`}
                           />
                           <span>{preset.label}</span>
                         </button>
                       );
                     })}
                     <label
-                      className="w-6 h-6 rounded-md border border-slate-300 bg-white flex items-center justify-center cursor-pointer overflow-hidden shadow-sm"
+                      className="w-6 h-6 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 flex items-center justify-center cursor-pointer overflow-hidden shadow-sm"
                       title={t.customDesignModal.customBorderTitle}
                     >
                       <input
@@ -946,15 +946,15 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
             {/* Right Column: Live Card Preview Studio */}
             <div className="lg:col-span-7 flex flex-col space-y-3">
               {/* Preview Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                <div className="inline-flex items-center space-x-1 bg-white p-1 rounded-lg border border-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="inline-flex items-center space-x-1 bg-white dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setPreviewSide('front')}
                     className={`px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
                       previewSide === 'front'
                         ? 'bg-emerald-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {t.common.frontSide}
@@ -965,7 +965,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     className={`px-3 py-1 rounded-md text-xs font-bold transition flex items-center space-x-1 cursor-pointer ${
                       previewSide === 'back'
                         ? 'bg-emerald-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5" />
@@ -979,8 +979,8 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     onClick={() => setShowSampleData((prev) => !prev)}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center space-x-1 cursor-pointer ${
                       showSampleData
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -992,8 +992,8 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     onClick={() => setShowSafeZones((prev) => !prev)}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center space-x-1 cursor-pointer ${
                       showSafeZones
-                        ? 'bg-sky-50 border-sky-300 text-sky-800'
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                        ? 'bg-sky-50 dark:bg-sky-950/80 border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-300'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Grid className="w-3.5 h-3.5" />
@@ -1003,13 +1003,13 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               </div>
 
               {/* Live Preview Canvas Stage */}
-              <div className="flex-1 bg-gradient-to-b from-slate-100 to-slate-200/80 rounded-2xl border border-slate-200 p-3 sm:p-5 flex flex-col items-center justify-center relative min-h-[260px]">
+              <div className="flex-1 bg-gradient-to-b from-slate-100 to-slate-200/80 dark:from-slate-800 dark:to-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-3 sm:p-5 flex flex-col items-center justify-center relative min-h-[260px]">
                 {livePreviewUrl ? (
                   <div className="w-full relative flex items-center justify-center">
                     <img
                       src={livePreviewUrl}
                       alt={`${t.common.preview} - ${previewSide}`}
-                      className={`w-full max-w-[660px] rounded-xl shadow-xl border border-slate-300/80 object-contain transition-opacity duration-150 ${
+                      className={`w-full max-w-[660px] rounded-xl shadow-xl border border-slate-300/80 dark:border-slate-700 object-contain transition-opacity duration-150 ${
                         isRenderingPreview ? 'opacity-65' : 'opacity-100'
                       }`}
                       style={{ aspectRatio: '1050 / 660' }}
@@ -1024,7 +1024,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                   </div>
                 ) : (
                   <div
-                    className="w-full max-w-[660px] rounded-xl bg-white/70 border border-slate-200 animate-pulse flex items-center justify-center text-xs text-slate-500"
+                    className="w-full max-w-[660px] rounded-xl bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 animate-pulse flex items-center justify-center text-xs text-slate-500 dark:text-slate-400"
                     style={{ aspectRatio: '1050 / 660' }}
                   >
                     {t.customDesignModal.renderingPreview}
@@ -1033,8 +1033,8 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               </div>
 
               {/* Helpful Alignment Tip */}
-              <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl px-3.5 py-2.5 text-[11px] text-emerald-900 flex items-start space-x-2">
-                <Sparkles className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
+              <div className="bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 rounded-xl px-3.5 py-2.5 text-[11px] text-emerald-900 dark:text-emerald-200 flex items-start space-x-2">
+                <Sparkles className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   <strong>{t.customDesignModal.designTipTitle}</strong> {t.customDesignModal.designTipBefore}{' '}
                   <strong>{t.customDesignModal.designTipSize}</strong> {t.customDesignModal.designTipMiddle}{' '}
@@ -1044,9 +1044,9 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               </div>
 
               {errorMessage && (
-                <div className="bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-xs text-rose-800 flex items-center justify-between gap-3">
+                <div className="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
                   <div className="flex items-center space-x-2">
-                    <ShieldAlert className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                    <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                     <span className="font-semibold">{errorMessage}</span>
                   </div>
                   {backMode === 'separate' && !backRawUrl && frontRawUrl && (
@@ -1056,7 +1056,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                         setBackMode('same_as_front');
                         setErrorMessage(null);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-bold hover:bg-rose-100 whitespace-nowrap cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 text-[11px] font-bold hover:bg-rose-100 dark:hover:bg-rose-900/50 whitespace-nowrap cursor-pointer"
                     >
                       {t.customDesignModal.useSameAsFrontBtn}
                     </button>
@@ -1068,12 +1068,12 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {editingTemplate && (
               confirmDelete ? (
-                <div className="flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1">
-                  <span className="text-[11px] font-bold text-rose-800">{t.customDesignModal.deleteConfirmPrompt}</span>
+                <div className="flex items-center gap-2 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-lg px-2.5 py-1">
+                  <span className="text-[11px] font-bold text-rose-800 dark:text-rose-200">{t.customDesignModal.deleteConfirmPrompt}</span>
                   <button
                     type="button"
                     onClick={handleDelete}
@@ -1086,7 +1086,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                     disabled={isSaving}
-                    className="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold hover:bg-slate-100 cursor-pointer"
+                    className="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
                   >
                     {t.common.keep}
                   </button>
@@ -1096,7 +1096,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
                   type="button"
                   onClick={() => setConfirmDelete(true)}
                   disabled={isSaving}
-                  className="px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-transparent hover:border-rose-200 dark:hover:border-rose-800 text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{t.customDesignModal.deleteDesignBtn}</span>
@@ -1110,7 +1110,7 @@ export const CustomDesignModal: React.FC<CustomDesignModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer"
+              className="px-4 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer"
             >
               {t.common.cancel}
             </button>

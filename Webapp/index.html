@@ -5,7 +5,24 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <title>Card Studio — Multi-Card Formatting &amp; Print Studio</title>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('card_studio_theme_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = stored === 'dark' || ((stored === 'system' || !stored) && prefersDark);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        } else {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description"
     content="Card Studio by Vedamit Solutions — CR80 summary card maker, document formatting, and print-ready tools with secure data handling for citizens, farmers, and CSC operators." />
   <link rel="canonical" href="https://cardstudio.vedamit.com/" />
@@ -24,7 +41,7 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

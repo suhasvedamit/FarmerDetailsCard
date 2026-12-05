@@ -29,6 +29,9 @@ export const mr: Translations = {
     preview: 'प्रीव्ह्यू',
     languageLabel: 'भाषा',
     selectLanguageAria: 'भाषा निवडा',
+    themeLabel: 'थीम',
+    switchToDarkAria: 'डार्क थीम सुरू करा',
+    switchToLightAria: 'लाइट थीम सुरू करा',
   },
   header: {
     brandSubtitle: 'मल्टी-कार्ड आणि CSC प्रिंट स्टुडिओ',

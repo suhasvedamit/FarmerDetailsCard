@@ -285,62 +285,62 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
     return (
       <article
         key={agent.id}
-        className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition p-5 sm:p-6 space-y-4"
+        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-md transition p-5 sm:p-6 space-y-4"
       >
         {/* Agent Top Row */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="flex items-start space-x-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
               <Store className="w-6 h-6" />
             </div>
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
                   {shopName}
                 </h3>
                 {agent.isVerified && (
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.pvcMakersPage.verifiedBadge}</span>
                   </span>
                 )}
               </div>
 
               {agentName && (
-                <p className="text-xs sm:text-sm text-slate-600">
-                  <span className="font-semibold text-slate-700">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
                     {t.pvcMakersPage.agentNameLabel}
                   </span>{' '}
                   {agentName}
                 </p>
               )}
 
-              <div className="flex items-center space-x-1.5 text-xs sm:text-sm text-emerald-800 font-semibold">
-                <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <div className="flex items-center space-x-1.5 text-xs sm:text-sm text-emerald-800 dark:text-emerald-400 font-semibold">
+                <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{locationLabel}</span>
               </div>
             </div>
           </div>
 
           {priceNote && (
-            <span className="self-start inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shrink-0">
+            <span className="self-start inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold shrink-0">
               {priceNote}
             </span>
           )}
         </div>
 
         {/* Address, Timings & Services */}
-        <div className="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 space-y-2.5 text-xs sm:text-sm text-slate-600">
+        <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80 p-3.5 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
           <p className="leading-relaxed">
-            <span className="font-semibold text-slate-800">{t.pvcMakersPage.addressLabel}</span>{' '}
+            <span className="font-semibold text-slate-800 dark:text-slate-100">{t.pvcMakersPage.addressLabel}</span>{' '}
             {address}
           </p>
 
           {timings && (
-            <div className="flex items-center space-x-1.5 text-xs text-slate-600">
-              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="flex items-center space-x-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
               <span>
-                <strong className="text-slate-700">{t.pvcMakersPage.timingsLabel}</strong>{' '}
+                <strong className="text-slate-700 dark:text-slate-200">{t.pvcMakersPage.timingsLabel}</strong>{' '}
                 {timings}
               </span>
             </div>
@@ -351,7 +351,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
               {services.map((service) => (
                 <span
                   key={service}
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold"
+                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold"
                 >
                   {service}
                 </span>
@@ -380,9 +380,9 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
           {telHref && agent.phone && (
             <a
               href={telHref}
-              className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-emerald-300 text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5"
+              className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5"
             >
-              <Phone className="w-4 h-4 text-emerald-700 shrink-0" />
+              <Phone className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>
                 {t.pvcMakersPage.callBtn} ({agent.phone})
               </span>
@@ -393,21 +393,21 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 hover:border-slate-400 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5"
+            className="px-3.5 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
             <span>{t.pvcMakersPage.viewMapBtn}</span>
           </a>
         </div>
 
         {/* WhatsApp + PDF Confirmation Notice */}
         {showNotice && orderNotice && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-2 animate-fadeIn">
-            <div className="flex items-start space-x-2 text-emerald-900">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3.5 text-xs space-y-2 animate-fadeIn">
+            <div className="flex items-start space-x-2 text-emerald-900 dark:text-emerald-200">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">{t.pvcMakersPage.pdfSentNoticeTitle}</p>
-                <p className="text-emerald-800 leading-relaxed">
+                <p className="text-emerald-800 dark:text-emerald-300 leading-relaxed">
                   {format(t.pvcMakersPage.pdfSentNoticeDesc, {
                     fileName: orderNotice.fileName,
                     shopName: orderNotice.shopName,
@@ -420,7 +420,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
                 type="button"
                 onClick={() => void handleDownloadPdf()}
                 disabled={isDownloadingPdf}
-                className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-bold underline underline-offset-2 cursor-pointer"
+                className="inline-flex items-center space-x-1 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100 font-bold underline underline-offset-2 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{t.pvcMakersPage.downloadAgainLink}</span>
@@ -429,7 +429,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
                 href={orderNotice.waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-bold underline underline-offset-2"
+                className="inline-flex items-center space-x-1 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-emerald-100 font-bold underline underline-offset-2"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{t.pvcMakersPage.openWhatsAppAgainLink}</span>
@@ -442,35 +442,35 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900 dark:selection:text-emerald-100">
       <Header currentPage="pvc-makers" onNavigate={onNavigate} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Top Breadcrumb & Back Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-5 py-4 shadow-sm">
           <div className="space-y-1 min-w-0">
             <nav
-              className="flex items-center space-x-1.5 text-xs sm:text-sm text-slate-500"
+              className="flex items-center space-x-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400"
               aria-label={t.pageLayout.breadcrumbAria}
             >
               <a
                 href={getPageUrl('home')}
                 onClick={handleHomeNavClick}
-                className="hover:text-emerald-700 transition flex items-center space-x-1 font-medium"
+                className="hover:text-emerald-700 dark:hover:text-emerald-400 transition flex items-center space-x-1 font-medium"
               >
                 <Home className="w-3.5 h-3.5" />
                 <span>{t.common.home}</span>
               </a>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-emerald-800 font-bold truncate">
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600" />
+              <span className="text-emerald-800 dark:text-emerald-400 font-bold truncate">
                 {t.pvcMakersPage.breadcrumbTitle}
               </span>
             </nav>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t.pvcMakersPage.title}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
               {t.pvcMakersPage.subtitle}
             </p>
           </div>
@@ -479,26 +479,26 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
             <button
               type="button"
               onClick={onBackToPreview}
-              className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-emerald-300 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center space-x-1.5 cursor-pointer shrink-0"
+              className="px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-600 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center space-x-1.5 cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-4 h-4 text-emerald-700" />
+              <ArrowLeft className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
               <span>{t.pvcMakersPage.backToPreviewBtn}</span>
             </button>
           )}
         </div>
 
         {/* Location Search & Filter Controls */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder={t.pvcMakersPage.searchPlaceholder}
                 aria-label={t.pvcMakersPage.searchAria}
-                className="w-full pl-10 pr-10 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none transition"
+                className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition"
               />
               {searchQuery && (
                 <button
@@ -506,7 +506,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
                   onClick={() => handleSearchChange('')}
                   title={t.pvcMakersPage.clearSearchTitle}
                   aria-label={t.pvcMakersPage.clearSearchTitle}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/70 transition cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -519,7 +519,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
                   aria-label={t.pvcMakersPage.districtFilterAria}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl text-sm text-slate-800 outline-none transition cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl text-sm text-slate-800 dark:text-slate-100 outline-none transition cursor-pointer"
                 >
                   <option value="">{t.pvcMakersPage.allDistrictsOption}</option>
                   {districts.map((dist) => (
@@ -532,13 +532,13 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-            <span className="font-semibold text-slate-700">{resultsLabel}</span>
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{resultsLabel}</span>
             {hasActiveFilter && (
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-emerald-700 hover:text-emerald-900 font-semibold underline underline-offset-2 cursor-pointer"
+                className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 font-semibold underline underline-offset-2 cursor-pointer"
               >
                 {t.pvcMakersPage.allLocationsChip}
               </button>
@@ -553,17 +553,17 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
           </section>
         ) : (
           <section className="space-y-5">
-            <div className="bg-white rounded-2xl border border-amber-200 p-6 text-center space-y-3 shadow-sm">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-amber-200 dark:border-amber-800/70 p-6 text-center space-y-3 shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <MapPin className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   {format(t.pvcMakersPage.noMatchesTitle, {
                     query: searchQuery.trim() || selectedDistrict,
                   })}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
                   {t.pvcMakersPage.noMatchesDesc}
                 </p>
               </div>
@@ -580,7 +580,7 @@ export const PvcMakersPage: React.FC<PvcMakersPageProps> = ({
 
             {PVC_MAKERS.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider px-1">
+                <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider px-1">
                   {t.pvcMakersPage.otherLocationsHeading}
                 </h3>
                 <div className="space-y-4">{PVC_MAKERS.map(renderAgentCard)}</div>

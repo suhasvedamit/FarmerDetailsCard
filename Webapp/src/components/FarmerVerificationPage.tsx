@@ -16,6 +16,7 @@ import { FarmerVerificationData } from '../lib/verificationUrl';
 import { AppPage } from '../lib/navigation';
 import { Footer } from './Footer';
 import { LanguageSelector } from './LanguageSelector';
+import { ThemeToggle } from './ThemeToggle';
 import { useLanguage } from '../i18n';
 import logoImg from '../assets/logo.png';
 
@@ -76,26 +77,27 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
   // If no data is available in the URL
   if (!data) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-center space-y-5 relative">
-          <div className="flex justify-end">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 text-center space-y-5 relative">
+          <div className="flex justify-end items-center gap-2">
+            <ThemeToggle variant="light" />
             <LanguageSelector variant="light" />
           </div>
 
-          <div className="w-16 h-16 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-center mx-auto text-amber-600">
+          <div className="w-16 h-16 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-2xl flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
             <FileCheck className="w-8 h-8" />
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-xl font-bold text-slate-800">
+            <h2 className="text-xl font-bold text-slate-800 dark:text-white">
               {t.verificationPage.noDataTitle}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {t.verificationPage.noDataSubtitle}
             </p>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700">
             {t.verificationPage.noDataDesc}
           </p>
 
@@ -109,7 +111,7 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
             </button>
             <button
               onClick={onNavigateHome}
-              className="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5"
+              className="w-full py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition flex items-center justify-center space-x-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t.verificationPage.goToHome}</span>
@@ -154,20 +156,20 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
   const hasDetailsGrid = hasPersonalCard || hasIdentityCard || hasLandCard || hasBankCard;
 
   return (
-    <div className="min-h-screen bg-slate-100/80 text-slate-800 flex flex-col font-sans print:bg-white print:p-0">
+    <div className="min-h-screen bg-slate-100/80 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans print:bg-white print:text-slate-800 print:p-0">
       {/* Top Government-Style Tricolor Strip */}
       <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 via-white to-emerald-600 print:hidden" />
 
       {/* Navigation Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm print:hidden">
+      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-sm print:hidden">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-white/95 border border-emerald-200 dark:border-emerald-700/60 flex items-center justify-center p-1.5 shadow-sm shrink-0">
               <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center space-x-1.5">
-                <span className="font-extrabold text-sm text-slate-900 tracking-tight truncate">
+                <span className="font-extrabold text-sm text-slate-900 dark:text-white tracking-tight truncate">
                   {t.common.appName}
                 </span>
               </div>
@@ -175,10 +177,11 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
           </div>
 
           <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+            <ThemeToggle variant="light" />
             <LanguageSelector variant="light" />
             <button
               onClick={onNavigateHome}
-              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition flex items-center space-x-1.5"
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition flex items-center space-x-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.verificationPage.homeShort}</span>
@@ -198,15 +201,15 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
       {/* Main Content Area */}
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-4 print:p-0 print:space-y-3">
         {/* Digital Identity Overview Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden print:bg-white print:border-slate-200">
           {(hasHeaderLeft || hasIdChips) && (
-            <div className="p-4 sm:p-6 bg-gradient-to-b from-slate-50 to-white border-b border-slate-100">
+            <div className="p-4 sm:p-6 bg-gradient-to-b from-slate-50 to-white dark:from-slate-800/60 dark:to-slate-900 border-b border-slate-100 dark:border-slate-800">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 {hasHeaderLeft && (
                   <div className="flex items-center space-x-4">
                     {/* Farmer Photo (or Avatar Monogram when name is present) */}
                     {(hasPhoto || hasName) && (
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white flex-shrink-0 overflow-hidden">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center font-extrabold text-2xl shadow-md border-2 border-white dark:border-slate-700 flex-shrink-0 overflow-hidden">
                         {hasPhoto ? (
                           <img
                             src={data.photo_url}
@@ -224,25 +227,25 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
                     {(hasName || hasGender || hasVillage || hasDistrict) && (
                       <div>
                         {hasName && (
-                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
                             {data.farmer_name.trim()}
                           </h2>
                         )}
                         {(hasGender || hasVillage || hasDistrict) && (
-                          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600">
+                          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                             {hasGender && (
-                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
+                              <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md font-medium border border-slate-200 dark:border-slate-700">
                                 {formatLocalizedGender(data.gender)}
                               </span>
                             )}
                             {hasVillage && (
-                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
-                                <MapPin className="w-3 h-3 text-slate-500 inline" />
+                              <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md font-medium border border-slate-200 dark:border-slate-700 flex items-center space-x-1">
+                                <MapPin className="w-3 h-3 text-slate-500 dark:text-slate-400 inline" />
                                 <span>{data.village!.trim()}</span>
                               </span>
                             )}
                             {hasDistrict && (
-                              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium border border-slate-200">
+                              <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md font-medium border border-slate-200 dark:border-slate-700">
                                 {t.verificationPage.districtPrefix} {data.district!.trim()}
                               </span>
                             )}
@@ -255,23 +258,23 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                 {/* Farmer ID Chips */}
                 {hasIdChips && (
-                  <div className="w-full sm:w-auto flex flex-col gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                  <div className="w-full sm:w-auto flex flex-col gap-2 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
                     {hasFarmerId && (
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                        <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
                           {t.verificationPage.farmerIdLabel}
                         </span>
                         <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
-                          <span className="font-mono font-bold text-slate-900 text-sm">
+                          <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">
                             {data.farmer_id.trim()}
                           </span>
                           <button
                             onClick={() => handleCopyText(data.farmer_id.trim(), 'farmer_id')}
-                            className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
+                            className="text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 p-1 rounded hover:bg-white dark:hover:bg-slate-700 transition"
                             title={t.verificationPage.copyFarmerIdTitle}
                           >
                             {copiedField === 'farmer_id' ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -281,21 +284,21 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
                     )}
 
                     {hasEnrollmentNo && (
-                      <div className={hasFarmerId ? 'pt-2 border-t border-slate-200' : ''}>
-                        <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                      <div className={hasFarmerId ? 'pt-2 border-t border-slate-200 dark:border-slate-700' : ''}>
+                        <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">
                           {t.verificationPage.pmKisanLabel}
                         </span>
                         <div className="flex items-center justify-between sm:justify-start space-x-2 mt-0.5">
-                          <span className="font-mono font-bold text-emerald-800 text-xs">
+                          <span className="font-mono font-bold text-emerald-800 dark:text-emerald-400 text-xs">
                             {data.enrollment_no.trim()}
                           </span>
                           <button
                             onClick={() => handleCopyText(data.enrollment_no.trim(), 'enrollment_no')}
-                            className="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-white transition"
+                            className="text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 p-1 rounded hover:bg-white dark:hover:bg-slate-700 transition"
                             title={t.verificationPage.copyPmKisanTitle}
                           >
                             {copiedField === 'enrollment_no' ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -314,17 +317,17 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
             <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* 1. Personal Details */}
               {hasPersonalCard && (
-                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                    <User className="w-4 h-4 text-emerald-600" />
+                <div className="space-y-3 bg-slate-50/70 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center space-x-2 text-slate-800 dark:text-slate-100 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200 dark:border-slate-700">
+                    <User className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.verificationPage.personalDetailsTitle}</span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/50 text-xs">
+                  <div className="divide-y divide-slate-200/50 dark:divide-slate-700/60 text-xs">
                     {hasName && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.farmerNameLabel}</span>
-                        <span className="font-bold text-slate-900 text-right">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.farmerNameLabel}</span>
+                        <span className="font-bold text-slate-900 dark:text-white text-right">
                           {data.farmer_name.trim()}
                         </span>
                       </div>
@@ -332,15 +335,15 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasDob && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.dobLabel}</span>
-                        <span className="font-semibold text-slate-800">{data.dob!.trim()}</span>
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.dobLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{data.dob!.trim()}</span>
                       </div>
                     )}
 
                     {hasAge && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.ageLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.ageLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {format(t.verificationPage.ageYears, { age: data.age!.trim() })}
                         </span>
                       </div>
@@ -348,8 +351,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasGender && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.genderLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.genderLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {formatLocalizedGender(data.gender)}
                         </span>
                       </div>
@@ -357,8 +360,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasCaste && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.casteLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.casteLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {data.caste_category!.trim()}
                         </span>
                       </div>
@@ -369,23 +372,23 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
               {/* 2. Identity & Contact */}
               {hasIdentityCard && (
-                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                    <CreditCard className="w-4 h-4 text-emerald-600" />
+                <div className="space-y-3 bg-slate-50/70 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center space-x-2 text-slate-800 dark:text-slate-100 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200 dark:border-slate-700">
+                    <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.verificationPage.identityContactTitle}</span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/50 text-xs">
+                  <div className="divide-y divide-slate-200/50 dark:divide-slate-700/60 text-xs">
                     {hasMobile && (
                       <div className="flex justify-between items-center py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.mobileLabel}</span>
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.mobileLabel}</span>
                         <div className="flex items-center space-x-2">
-                          <span className="font-bold font-mono text-slate-900">
+                          <span className="font-bold font-mono text-slate-900 dark:text-white">
                             {data.mobile_number!.trim()}
                           </span>
                           <a
                             href={`tel:${data.mobile_number!.trim()}`}
-                            className="text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded text-[11px] font-semibold flex items-center space-x-1 border border-emerald-200"
+                            className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded text-[11px] font-semibold flex items-center space-x-1 border border-emerald-200 dark:border-emerald-800"
                             title={t.verificationPage.callTitle}
                           >
                             <Phone className="w-3 h-3" />
@@ -397,8 +400,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasAadhaar && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.aadhaarLabel}</span>
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.aadhaarLabel}</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
                           {data.aadhaar_number!.trim()}
                         </span>
                       </div>
@@ -406,8 +409,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasPan && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.panLabel}</span>
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.panLabel}</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
                           {data.pan_card!.trim()}
                         </span>
                       </div>
@@ -418,17 +421,17 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
               {/* 3. Land Records */}
               {hasLandCard && (
-                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                    <Layers className="w-4 h-4 text-emerald-600" />
+                <div className="space-y-3 bg-slate-50/70 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center space-x-2 text-slate-800 dark:text-slate-100 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200 dark:border-slate-700">
+                    <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.verificationPage.landRecordsTitle}</span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/50 text-xs">
+                  <div className="divide-y divide-slate-200/50 dark:divide-slate-700/60 text-xs">
                     {hasSurveyNo && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.surveyNoLabel}</span>
-                        <span className="font-bold font-mono text-emerald-800 text-sm">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.surveyNoLabel}</span>
+                        <span className="font-bold font-mono text-emerald-800 dark:text-emerald-400 text-sm">
                           {data.survey_no!.trim()}
                         </span>
                       </div>
@@ -436,8 +439,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasKhataNo && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.khataNoLabel}</span>
-                        <span className="font-bold font-mono text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.khataNoLabel}</span>
+                        <span className="font-bold font-mono text-slate-900 dark:text-white">
                           {data.khata_no!.trim()}
                         </span>
                       </div>
@@ -445,8 +448,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasVillage && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.villageLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.villageLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {data.village!.trim()}
                         </span>
                       </div>
@@ -454,8 +457,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasSubDistrict && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.talukaLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.talukaLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {data.sub_district!.trim()}
                         </span>
                       </div>
@@ -463,8 +466,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasDistrict && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.districtLabel}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.districtLabel}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
                           {data.district!.trim()}
                         </span>
                       </div>
@@ -472,8 +475,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasTotalArea && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.totalAreaLabel}</span>
-                        <span className="font-bold text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.totalAreaLabel}</span>
+                        <span className="font-bold text-slate-900 dark:text-white">
                           {format(t.verificationPage.hectareUnit, {
                             area: data.total_area!.trim(),
                           })}
@@ -486,19 +489,19 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
               {/* 4. Bank Details */}
               {hasBankCard && (
-                <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
-                  <div className="flex items-center space-x-2 text-slate-800 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200">
-                    <Landmark className="w-4 h-4 text-emerald-600" />
+                <div className="space-y-3 bg-slate-50/70 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center space-x-2 text-slate-800 dark:text-slate-100 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200 dark:border-slate-700">
+                    <Landmark className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>{t.verificationPage.bankDetailsTitle}</span>
                   </div>
 
-                  <div className="divide-y divide-slate-200/50 text-xs">
+                  <div className="divide-y divide-slate-200/50 dark:divide-slate-700/60 text-xs">
                     {hasBankName && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">
+                        <span className="text-slate-500 dark:text-slate-400">
                           {t.verificationPage.bankNameBranchLabel}
                         </span>
-                        <span className="font-semibold text-slate-800 text-right">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 text-right">
                           {data.bank_name!.trim()}
                         </span>
                       </div>
@@ -506,8 +509,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasAccountNo && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.accountNoLabel}</span>
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.accountNoLabel}</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
                           {data.account_no!.trim()}
                         </span>
                       </div>
@@ -515,8 +518,8 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
                     {hasIfsc && (
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-500">{t.verificationPage.ifscLabel}</span>
-                        <span className="font-mono font-bold text-slate-900">
+                        <span className="text-slate-500 dark:text-slate-400">{t.verificationPage.ifscLabel}</span>
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
                           {data.ifsc_code!.trim()}
                         </span>
                       </div>
@@ -529,16 +532,16 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
 
           {/* Full Address Bar */}
           {hasAddress && (
-            <div className="p-4 sm:p-6 border-t border-slate-200 bg-slate-50/40">
+            <div className="p-4 sm:p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30">
               <div className="flex items-start space-x-3 text-xs">
-                <div className="p-2 rounded-lg bg-emerald-100 text-emerald-800 flex-shrink-0 mt-0.5">
+                <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 flex-shrink-0 mt-0.5">
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="font-bold text-slate-700 uppercase text-[10px] tracking-wider block">
+                  <span className="font-bold text-slate-700 dark:text-slate-300 uppercase text-[10px] tracking-wider block">
                     {t.verificationPage.fullAddressLabel}
                   </span>
-                  <p className="text-slate-800 font-medium text-xs leading-relaxed">
+                  <p className="text-slate-800 dark:text-slate-200 font-medium text-xs leading-relaxed">
                     {data.address!.trim()}
                   </p>
                 </div>
@@ -548,7 +551,7 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
         </div>
 
         {/* Footer Notice & Link Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 pt-2 print:text-[10px]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 pt-2 print:text-[10px]">
           <p className="text-center sm:text-left">
             {t.verificationPage.footerNote}
           </p>
@@ -556,11 +559,11 @@ export const FarmerVerificationPage: React.FC<FarmerVerificationPageProps> = ({
           <div className="flex items-center space-x-2 print:hidden">
             <button
               onClick={handleCopyLink}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg font-medium transition flex items-center space-x-1.5"
+              className="px-3 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg font-medium transition flex items-center space-x-1.5"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>{t.verificationPage.linkCopied}</span>
                 </>
               ) : (

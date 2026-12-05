@@ -123,34 +123,34 @@ export const HomePage: React.FC<HomePageProps> = ({
       : backCardUrl || activeTemplate?.backUrl;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900 dark:selection:text-emerald-100">
       <Header currentPage="home" onNavigate={onNavigate} />
 
       <main className="flex-1">
         {/* ========================================================= */}
         {/* 1. HERO SECTION - PRODUCT BRANDING & LIVE CARD SHOWCASE   */}
         {/* ========================================================= */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/90 via-white to-slate-50 border-b border-slate-200/80">
+        <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/90 via-white to-slate-50 dark:from-emerald-950/50 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200/80 dark:border-slate-800">
           {/* Decorative soft emerald orbs */}
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-emerald-100/60 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute top-12 right-0 w-80 h-80 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-emerald-100/60 dark:bg-emerald-900/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-12 right-0 w-80 h-80 bg-emerald-100/40 dark:bg-emerald-900/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left: Product Branding Copy & CTAs */}
               <div className="lg:col-span-6 min-w-0 space-y-6">
-                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 text-[11px] sm:text-xs font-semibold max-w-full">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] sm:text-xs font-semibold max-w-full">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0" />
                   <span className="truncate">{t.home.heroBadge}</span>
                 </div>
 
                 <div className="space-y-3">
-                  <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+                  <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                     {t.home.heroTitleStart}{' '}
-                    <span className="text-emerald-700">{t.home.heroTitleHighlight}</span>
+                    <span className="text-emerald-700 dark:text-emerald-400">{t.home.heroTitleHighlight}</span>
                   </h1>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                    <strong className="text-slate-800">{t.home.heroDescBrand}</strong>{' '}
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                    <strong className="text-slate-800 dark:text-white">{t.home.heroDescBrand}</strong>{' '}
                     {t.home.heroDescText}
                   </p>
                 </div>
@@ -169,9 +169,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <a
                     href="#tools"
-                    className="px-5 py-3.5 bg-white hover:bg-emerald-50/70 text-slate-800 border border-slate-300 hover:border-emerald-300 text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center space-x-2"
+                    className="px-5 py-3.5 bg-white dark:bg-slate-900 hover:bg-emerald-50/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center space-x-2"
                   >
-                    <LayoutGrid className="w-4 h-4 text-emerald-700" />
+                    <LayoutGrid className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span>{t.home.exploreToolsBtn}</span>
                   </a>
                 </div>
@@ -179,27 +179,27 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {/* Right: Live Interactive Card Preview Studio */}
               <div className="lg:col-span-6 min-w-0">
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5 sm:p-5 space-y-4 overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-3.5 sm:p-5 space-y-4 overflow-hidden">
                   {/* Top Bar of Showcase */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center space-x-2 min-w-0">
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-                        <Sparkles className="w-3 h-3 text-emerald-600" />
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
+                        <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{t.home.liveCardPreview}</span>
                       </span>
-                      <span className="text-xs font-semibold text-slate-500 truncate">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
                         {activeTemplate?.name || t.home.defaultTemplateName}
                       </span>
                     </div>
 
                     {/* Front / Back Switcher */}
-                    <div className="inline-flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 shrink-0">
+                    <div className="inline-flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0">
                       <button
                         type="button"
                         onClick={() => setPreviewSide('front')}
                         className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${previewSide === 'front'
                             ? 'bg-emerald-700 text-white shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
                       >
                         {t.common.frontSide}
@@ -209,7 +209,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onClick={() => setPreviewSide('back')}
                         className={`px-2.5 sm:px-3 py-1 rounded-md text-[11px] font-bold transition flex items-center space-x-1 cursor-pointer ${previewSide === 'back'
                             ? 'bg-emerald-700 text-white shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
                       >
                         <RefreshCw className="w-3 h-3" />
@@ -219,18 +219,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   {/* Rendered Card Preview Stage */}
-                  <div className="relative bg-gradient-to-b from-slate-100 to-slate-200/80 rounded-xl p-2.5 sm:p-4 border border-slate-200 flex items-center justify-center">
+                  <div className="relative bg-gradient-to-b from-slate-100 to-slate-200/80 dark:from-slate-800/90 dark:to-slate-900 rounded-xl p-2.5 sm:p-4 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
                     {displayedPreviewSrc ? (
                       <img
                         src={displayedPreviewSrc}
                         alt={`${t.home.liveCardPreview} - ${previewSide}`}
-                        className={`w-full rounded-xl shadow-lg border border-slate-300/80 object-contain transition-opacity duration-200 ${isRenderingPreview ? 'opacity-70' : 'opacity-100'
+                        className={`w-full rounded-xl shadow-lg border border-slate-300/80 dark:border-slate-700 object-contain transition-opacity duration-200 ${isRenderingPreview ? 'opacity-70' : 'opacity-100'
                           }`}
                         style={{ aspectRatio: '1050 / 660' }}
                       />
                     ) : (
                       <div
-                        className="w-full rounded-xl bg-slate-200 animate-pulse flex items-center justify-center text-xs text-slate-500"
+                        className="w-full rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse flex items-center justify-center text-xs text-slate-500 dark:text-slate-400"
                         style={{ aspectRatio: '1050 / 660' }}
                       >
                         {t.home.renderingSample}
@@ -257,7 +257,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             title={format(t.home.previewTemplateTitle, { name: tpl.name })}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer flex items-center gap-1 ${isSelected
                                 ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-slate-700'
                               }`}
                           >
                             <span>{tpl.name}</span>
@@ -265,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               <span
                                 className={`text-[9px] px-1 py-0.2 rounded font-extrabold uppercase ${isSelected
                                     ? 'bg-emerald-600 text-emerald-100'
-                                    : 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
                                   }`}
                               >
                                 {t.common.custom}
@@ -281,7 +281,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           setEditingTemplate(null);
                           setIsCustomModalOpen(true);
                         }}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-dashed border-emerald-500 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 transition flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-dashed border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 transition flex items-center gap-1 cursor-pointer"
                         title={t.home.customDesignBtnTitle}
                       >
                         <Plus className="w-3 h-3" />
@@ -292,7 +292,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <button
                       type="button"
                       onClick={() => handleUseTemplate(previewTemplateId)}
-                      className="w-full px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
+                      className="w-full px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
                     >
                       <span>
                         {format(t.home.createWithTemplate, {
@@ -314,25 +314,25 @@ export const HomePage: React.FC<HomePageProps> = ({
         <section id="tools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>{t.home.toolsHub.badge}</span>
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {t.home.toolsHub.title}
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {t.home.toolsHub.subtitle}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{t.home.toolsHub.browserOnlyTag}</span>
               </span>
-              <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
-                <Printer className="w-3.5 h-3.5 text-sky-600" />
+              <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
+                <Printer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                 <span>{t.home.toolsHub.cscTag}</span>
               </span>
             </div>
@@ -369,16 +369,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                 { iconWrap: string; borderHover: string }
               > = {
                 emerald: {
-                  iconWrap: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-                  borderHover: 'hover:border-emerald-400',
+                  iconWrap: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
+                  borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-600',
                 },
                 sky: {
-                  iconWrap: 'bg-sky-100 text-sky-700 border-sky-200',
-                  borderHover: 'hover:border-sky-300',
+                  iconWrap: 'bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-800',
+                  borderHover: 'hover:border-sky-300 dark:hover:border-sky-600',
                 },
                 amber: {
-                  iconWrap: 'bg-amber-100 text-amber-700 border-amber-200',
-                  borderHover: 'hover:border-amber-300',
+                  iconWrap: 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800',
+                  borderHover: 'hover:border-amber-300 dark:hover:border-amber-600',
                 },
               };
 
@@ -400,7 +400,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         onNavigate(tool.page);
                       }
                     }}
-                    className={`group bg-white rounded-2xl border border-slate-200 ${accent.borderHover} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4`}
+                    className={`group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 ${accent.borderHover} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -409,24 +409,24 @@ export const HomePage: React.FC<HomePageProps> = ({
                         >
                           {copy.icon}
                         </div>
-                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                        <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
                           <span>{t.home.toolsHub.liveBadge}</span>
                         </span>
                       </div>
 
                       <div className="space-y-1.5">
-                        <h3 className="text-base font-extrabold text-slate-900 group-hover:text-emerald-800 transition">
+                        <h3 className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition">
                           {copy.title}
                         </h3>
-                        <p className="text-xs text-slate-600 leading-relaxed">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                           {copy.desc}
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-500 truncate">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                         {copy.meta}
                       </span>
                       <span className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-700 group-hover:bg-emerald-600 text-white text-xs font-bold shrink-0 transition">
@@ -441,7 +441,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               return (
                 <div
                   key={tool.id}
-                  className="bg-white/80 rounded-2xl border border-dashed border-slate-300 p-5 flex flex-col justify-between gap-4"
+                  className="bg-white/80 dark:bg-slate-900/60 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -450,23 +450,23 @@ export const HomePage: React.FC<HomePageProps> = ({
                       >
                         {copy.icon}
                       </div>
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         <Clock className="w-3 h-3" />
                         <span>{t.home.toolsHub.comingSoonBadge}</span>
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-base font-bold text-slate-900">{copy.title}</h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">{copy.desc}</p>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">{copy.title}</h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{copy.desc}</p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-slate-500 truncate">
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                       {copy.meta}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-400 shrink-0">
+                    <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 shrink-0">
                       {t.home.toolsHub.comingSoonNote}
                     </span>
                   </div>
@@ -479,34 +479,34 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         {/* 3. PRODUCT METRICS / HIGHLIGHTS STRIP                     */}
         {/* ========================================================= */}
-        <section className="bg-white border-y border-slate-200">
+        <section className="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-lg sm:text-xl font-extrabold text-emerald-800">
+              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="text-lg sm:text-xl font-extrabold text-emerald-800 dark:text-emerald-400">
                   {t.home.metrics.fastPdfTitle}
                 </div>
-                <p className="text-xs text-slate-600 mt-0.5">{t.home.metrics.fastPdfDesc}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{t.home.metrics.fastPdfDesc}</p>
               </div>
-              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-lg sm:text-xl font-extrabold text-emerald-800">
+              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="text-lg sm:text-xl font-extrabold text-emerald-800 dark:text-emerald-400">
                   {t.home.metrics.multipleDesignsTitle}
                 </div>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   {t.home.metrics.multipleDesignsDesc}
                 </p>
               </div>
-              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-lg sm:text-xl font-extrabold text-emerald-800">
+              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="text-lg sm:text-xl font-extrabold text-emerald-800 dark:text-emerald-400">
                   {t.home.metrics.landRowsTitle}
                 </div>
-                <p className="text-xs text-slate-600 mt-0.5">{t.home.metrics.landRowsDesc}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{t.home.metrics.landRowsDesc}</p>
               </div>
-              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-lg sm:text-xl font-extrabold text-emerald-800">
+              <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                <div className="text-lg sm:text-xl font-extrabold text-emerald-800 dark:text-emerald-400">
                   {t.home.metrics.exportFormatsTitle}
                 </div>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   {t.home.metrics.exportFormatsDesc}
                 </p>
               </div>
@@ -519,71 +519,71 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               {t.home.workflow.badge}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t.home.workflow.title}
             </h2>
-            <p className="text-sm text-slate-600">{t.home.workflow.subtitle}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t.home.workflow.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Step 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-emerald-300 transition space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   <UploadCloud className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
                   {t.home.workflow.step1Label}
                 </span>
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {t.home.workflow.step1Title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.workflow.step1Desc}
                 </p>
               </div>
             </div>
 
             {/* Step 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-emerald-300 transition space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   <Crop className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
                   {t.home.workflow.step2Label}
                 </span>
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {t.home.workflow.step2Title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.workflow.step2Desc}
                 </p>
               </div>
             </div>
 
             {/* Step 3 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:border-emerald-300 transition space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition space-y-4">
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   <Printer className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
                   {t.home.workflow.step3Label}
                 </span>
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {t.home.workflow.step3Title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.workflow.step3Desc}
                 </p>
               </div>
@@ -594,14 +594,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         {/* 4. CORE CAPABILITIES GRID                                 */}
         {/* ========================================================= */}
-        <section className="bg-white border-y border-slate-200 py-14">
+        <section className="bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800 py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   {t.home.capabilities.badge}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   {t.home.capabilities.title}
                 </h2>
               </div>
@@ -616,74 +616,74 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap1Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap1Desc}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <Crop className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap2Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap2Desc}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap3Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap3Desc}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <QrCode className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap4Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap4Desc}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-400 flex items-center justify-center">
                   <Printer className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap5Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap5Desc}
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t.home.capabilities.cap6Title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {t.home.capabilities.cap6Desc}
                 </p>
               </div>
@@ -696,13 +696,13 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         <section id="designs" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               {t.home.gallery.badge}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {t.home.gallery.title}
             </h2>
-            <p className="text-sm text-slate-600">{t.home.gallery.subtitle}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{t.home.gallery.subtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -721,17 +721,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                   setIsCustomModalOpen(true);
                 }
               }}
-              className="bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl border-2 border-dashed border-emerald-300 hover:border-emerald-500 p-4 flex flex-col justify-between gap-4 transition shadow-sm hover:shadow-md cursor-pointer group"
+              className="bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-2xl border-2 border-dashed border-emerald-300 dark:border-emerald-700/70 hover:border-emerald-500 p-4 flex flex-col justify-between gap-4 transition shadow-sm hover:shadow-md cursor-pointer group"
             >
-              <div className="flex-1 bg-white/80 rounded-xl border border-emerald-200/80 p-5 flex flex-col items-center justify-center text-center space-y-2.5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="flex-1 bg-white/80 dark:bg-slate-900/90 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 p-5 flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Upload className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-extrabold text-slate-900">
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                     {t.home.gallery.customCardTitle}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {t.home.gallery.customCardDesc}
                   </p>
                 </div>
@@ -739,10 +739,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-sm font-bold text-emerald-900">
+                  <div className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
                     {t.home.gallery.customArtwork}
                   </div>
-                  <p className="text-[11px] text-emerald-700 font-medium">
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                     {t.home.gallery.safeZoneGuideHint}
                   </p>
                 </div>
@@ -758,22 +758,22 @@ export const HomePage: React.FC<HomePageProps> = ({
               return (
                 <div
                   key={template.id}
-                  className={`bg-white rounded-2xl border p-4 space-y-4 transition shadow-sm hover:shadow-md ${isSelected
+                  className={`bg-white dark:bg-slate-900 rounded-2xl border p-4 space-y-4 transition shadow-sm hover:shadow-md ${isSelected
                       ? 'border-emerald-500 ring-2 ring-emerald-500/20'
-                      : 'border-slate-200'
+                      : 'border-slate-200 dark:border-slate-800'
                     }`}
                 >
                   {/* Front & Back Thumbnails */}
-                  <div className="grid grid-cols-2 gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+                  <div className="grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
                     <div className="space-y-1">
                       <img
                         src={template.frontUrl}
                         alt={`${template.name} ${t.common.front}`}
-                        className="w-full rounded-lg border border-slate-200 shadow-sm object-cover bg-white"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm object-cover bg-white"
                         style={{ aspectRatio: '1050 / 660' }}
                         loading="lazy"
                       />
-                      <span className="block text-center text-[10px] font-semibold text-slate-500">
+                      <span className="block text-center text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                         {t.common.front}
                       </span>
                     </div>
@@ -781,11 +781,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <img
                         src={template.backUrl}
                         alt={`${template.name} ${t.common.back}`}
-                        className="w-full rounded-lg border border-slate-200 shadow-sm object-cover bg-white"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm object-cover bg-white"
                         style={{ aspectRatio: '1050 / 660' }}
                         loading="lazy"
                       />
-                      <span className="block text-center text-[10px] font-semibold text-slate-500">
+                      <span className="block text-center text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                         {t.common.back}
                       </span>
                     </div>
@@ -795,16 +795,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <h3 className="text-sm font-bold text-slate-900 truncate">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                           {template.name}
                         </h3>
                         {template.isCustom && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase flex-shrink-0">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[9px] font-bold uppercase flex-shrink-0">
                             {t.common.custom}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {template.hasSeparateBack
                           ? t.home.gallery.matchedFrontBack
                           : t.home.gallery.unifiedDesign}
@@ -819,7 +819,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             setEditingTemplate(template);
                             setIsCustomModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-800 transition cursor-pointer"
+                          className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-slate-600 dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-300 transition cursor-pointer"
                           title={t.home.gallery.editCustomTitle}
                           aria-label={`${t.common.edit} ${template.name}`}
                         >
@@ -834,7 +834,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           onSelectTemplate(template.id);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition flex items-center space-x-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition flex items-center space-x-1 cursor-pointer"
                         title={t.home.gallery.previewHeroTitle}
                       >
                         <Eye className="w-3 h-3" />
@@ -860,44 +860,44 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* ========================================================= */}
         {/* 6. WHO IT'S FOR & TRANSPARENCY / PAGES DIRECTORY          */}
         {/* ========================================================= */}
-        <section className="bg-white border-t border-slate-200 py-14">
+        <section className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Who It's For */}
-              <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 sm:p-7 space-y-4">
+              <div className="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-6 sm:p-7 space-y-4">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
                       {t.home.audience.whoTitle}
                     </h3>
-                    <p className="text-xs text-emerald-800 font-medium">
+                    <p className="text-xs text-emerald-800 dark:text-emerald-300 font-medium">
                       {t.home.audience.whoSubtitle}
                     </p>
                   </div>
                 </div>
 
-                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <span>
-                      <strong>{t.home.audience.whoItem1Label}</strong>{' '}
+                      <strong className="dark:text-white">{t.home.audience.whoItem1Label}</strong>{' '}
                       {t.home.audience.whoItem1Text}
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <span>
-                      <strong>{t.home.audience.whoItem2Label}</strong>{' '}
+                      <strong className="dark:text-white">{t.home.audience.whoItem2Label}</strong>{' '}
                       {t.home.audience.whoItem2Text}
                     </span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <span>
-                      <strong>{t.home.audience.whoItem3Label}</strong>{' '}
+                      <strong className="dark:text-white">{t.home.audience.whoItem3Label}</strong>{' '}
                       {t.home.audience.whoItem3Text}
                     </span>
                   </li>
@@ -905,26 +905,26 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {/* Important Transparency Notice */}
-              <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-6 sm:p-7 space-y-4">
+              <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-6 sm:p-7 space-y-4">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
                       {t.home.audience.noticeTitle}
                     </h3>
-                    <p className="text-xs text-amber-800 font-medium">
+                    <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
                       {t.home.audience.noticeSubtitle}
                     </p>
                   </div>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <strong>{t.common.appName}</strong> {t.home.audience.noticeBody1}{' '}
-                  <strong>{t.home.audience.noticeBodyHighlight1}</strong>{' '}
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong className="dark:text-white">{t.common.appName}</strong> {t.home.audience.noticeBody1}{' '}
+                  <strong className="dark:text-white">{t.home.audience.noticeBodyHighlight1}</strong>{' '}
                   {t.home.audience.noticeBody2}{' '}
-                  <strong>{t.home.audience.noticeBodyHighlight2}</strong>{' '}
+                  <strong className="dark:text-white">{t.home.audience.noticeBodyHighlight2}</strong>{' '}
                   {t.home.audience.noticeBody3}
                 </p>
 
@@ -932,14 +932,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <a
                     href={getPageUrl('disclaimer')}
                     onClick={(e) => handleLinkClick(e, 'disclaimer')}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 text-xs font-bold transition"
+                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-amber-100/60 dark:hover:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-700/70 text-xs font-bold transition"
                   >
                     {t.home.audience.readDisclaimer}
                   </a>
                   <a
                     href={getPageUrl('privacy')}
                     onClick={(e) => handleLinkClick(e, 'privacy')}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition"
+                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-bold transition"
                   >
                     {t.home.audience.readPrivacy}
                   </a>
@@ -949,22 +949,22 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Rest Other Pages Quick Directory */}
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                 {t.home.directory.title}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <a
                   href={getPageUrl('terms')}
                   onClick={(e) => handleLinkClick(e, 'terms')}
-                  className="group p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition flex items-start space-x-3"
+                  className="group p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-start space-x-3"
                 >
-                  <FileText className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <FileText className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 flex items-center space-x-1">
                       <span>{t.home.directory.termsTitle}</span>
                       <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       {t.home.directory.termsDesc}
                     </p>
                   </div>
@@ -973,15 +973,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a
                   href={getPageUrl('privacy')}
                   onClick={(e) => handleLinkClick(e, 'privacy')}
-                  className="group p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition flex items-start space-x-3"
+                  className="group p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-start space-x-3"
                 >
-                  <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 flex items-center space-x-1">
                       <span>{t.home.directory.privacyTitle}</span>
                       <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       {t.home.directory.privacyDesc}
                     </p>
                   </div>
@@ -990,15 +990,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a
                   href={getPageUrl('disclaimer')}
                   onClick={(e) => handleLinkClick(e, 'disclaimer')}
-                  className="group p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition flex items-start space-x-3"
+                  className="group p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-start space-x-3"
                 >
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 flex items-center space-x-1">
                       <span>{t.home.directory.disclaimerTitle}</span>
                       <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       {t.home.directory.disclaimerDesc}
                     </p>
                   </div>
@@ -1007,15 +1007,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <a
                   href={getPageUrl('contact')}
                   onClick={(e) => handleLinkClick(e, 'contact')}
-                  className="group p-4 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition flex items-start space-x-3"
+                  className="group p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-start space-x-3"
                 >
-                  <Mail className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <Mail className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-800 flex items-center space-x-1">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-800 dark:group-hover:text-emerald-300 flex items-center space-x-1">
                       <span>{t.home.directory.contactTitle}</span>
                       <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition" />
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       {t.home.directory.contactDesc}
                     </p>
                   </div>
@@ -1029,7 +1029,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* 7. FINAL BOTTOM CALL TO ACTION BANNER                     */}
         {/* ========================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 rounded-2xl p-7 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-700 dark:from-emerald-950 dark:via-emerald-900 dark:to-emerald-800 dark:border dark:border-emerald-700/40 rounded-2xl p-7 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left max-w-xl">
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 {t.home.bottomCta.title}

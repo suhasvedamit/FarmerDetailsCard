@@ -36,6 +36,9 @@ export interface Translations {
     preview: string;
     languageLabel: string;
     selectLanguageAria: string;
+    themeLabel: string;
+    switchToDarkAria: string;
+    switchToLightAria: string;
   };
   header: {
     brandSubtitle: string;
