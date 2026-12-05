@@ -104,7 +104,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
       if (bbox && bbox.w > 20 && bbox.h > 20) {
         // Find scale needed for bbox to fill the crop viewport
         const targetScale = Math.max(INTERNAL_CANVAS_W / bbox.w, INTERNAL_CANVAS_H / bbox.h);
-        const initZoom = Math.min(25.0, Math.max(0.5, targetScale / baseScale));
+        const initZoom = Math.min(40.0, Math.max(0.5, targetScale / baseScale));
         const totalScale = baseScale * initZoom;
 
         const centerX = bbox.x + bbox.w / 2;
@@ -393,7 +393,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
   // Mouse wheel zoom handler
   const handleWheel = (e: React.WheelEvent<HTMLElement>) => {
     e.preventDefault();
-    const maxZ = sourceMode === 'pdf' ? 25.0 : 8.0;
+    const maxZ = sourceMode === 'pdf' ? 40.0 : 8.0;
     const minZ = sourceMode === 'pdf' ? 0.1 : 0.4;
     const delta = -e.deltaY * (sourceMode === 'pdf' ? 0.005 : 0.002);
     setZoom(prev => {
@@ -419,7 +419,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
   const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
     if (!canvasRef.current) return;
 
-    const maxZ = sourceMode === 'pdf' ? 25.0 : 8.0;
+    const maxZ = sourceMode === 'pdf' ? 40.0 : 8.0;
     const minZ = sourceMode === 'pdf' ? 0.1 : 0.4;
 
     if (e.touches.length === 1 && isDragging) {
@@ -621,7 +621,7 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const maxZoomValue = sourceMode === 'pdf' ? 25.0 : 8.0;
+  const maxZoomValue = sourceMode === 'pdf' ? 40.0 : 8.0;
   const minZoomValue = sourceMode === 'pdf' ? 0.1 : 0.4;
 
   const getZoomStep = (currentZoom: number) => {

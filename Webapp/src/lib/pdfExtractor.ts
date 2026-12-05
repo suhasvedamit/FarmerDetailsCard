@@ -137,6 +137,166 @@ export interface ExtractedPhotoDetails {
   };
 }
 
+const TARGET_PORTRAIT_ASPECT = 191 / 241;
+
+/**
+ * Frames an identified portrait box to the ID card photo aspect ratio (191 / 241),
+ * anchoring tall crops to the bottom (shoulders) and centering wide crops horizontally.
+ */
+function framePortraitFromCanvas(
+  sourceCanvas: HTMLCanvasElement,
+  bounds: { x: number; y: number; w: number; h: number },
+  bboxInPageSpace?: ExtractedPhotoDetails['bbox']
+): ExtractedPhotoDetails | null {
+  const { x: boxX, y: boxY, w: boxW, h: boxH } = bounds;
+  if (boxW < 24 || boxH < 24) return null;
+
+  const currentAspect = boxW / boxH;
+  let cropW = boxW;
+  let cropH = boxH;
+  let cropX = boxX;
+  let cropY = boxY;
+
+  if (currentAspect >= TARGET_PORTRAIT_ASPECT) {
+    cropH = boxH;
+    cropW = Math.max(24, Math.round(cropH * TARGET_PORTRAIT_ASPECT));
+    cropX = boxX + Math.round((boxW - cropW) / 2);
+    cropY = boxY;
+  } else {
+    cropW = boxW;
+    cropH = Math.max(24, Math.round(cropW / TARGET_PORTRAIT_ASPECT));
+    cropX = boxX;
+    // Anchor to bottom so the shirt cleanly touches the bottom edge with ZERO white gap
+    cropY = boxY + boxH - cropH;
+  }
+
+  // Strictly clamp inside detected photo bounds
+  cropX = Math.max(boxX, Math.min(boxX + boxW - cropW, cropX));
+  cropY = Math.max(boxY, Math.min(boxY + boxH - cropH, cropY));
+
+  const finalX = Math.max(0, cropX);
+  const finalY = Math.max(0, cropY);
+  const finalW = Math.min(sourceCanvas.width - finalX, cropW);
+  const finalH = Math.min(sourceCanvas.height - finalY, cropH);
+
+  if (finalW < 24 || finalH < 24) return null;
+
+  const cropCanvas = document.createElement('canvas');
+  cropCanvas.width = finalW;
+  cropCanvas.height = finalH;
+  const cropCtx = cropCanvas.getContext('2d');
+  if (!cropCtx) return null;
+
+  cropCtx.imageSmoothingEnabled = true;
+  cropCtx.imageSmoothingQuality = 'high';
+  cropCtx.drawImage(sourceCanvas, finalX, finalY, finalW, finalH, 0, 0, finalW, finalH);
+
+  return {
+    photoUrl: cropCanvas.toDataURL('image/jpeg', 0.95),
+    bbox: bboxInPageSpace ?? {
+      x: finalX,
+      y: finalY,
+      w: finalW,
+      h: finalH,
+      pageW: sourceCanvas.width,
+      pageH: sourceCanvas.height,
+    },
+  };
+}
+
+/**
+ * Trims uniform near-white outer margin rows/columns from a canvas (e.g., white padding
+ * baked into an embedded PDF portrait image) without cutting into a white-background subject.
+ */
+function trimOuterWhiteBorder(canvas: HTMLCanvasElement): { x: number; y: number; w: number; h: number } {
+  const ctx = canvas.getContext('2d');
+  const cw = canvas.width;
+  const ch = canvas.height;
+  if (!ctx || cw < 24 || ch < 24) return { x: 0, y: 0, w: cw, h: ch };
+
+  const data = ctx.getImageData(0, 0, cw, ch).data;
+  const isRowBlank = (y: number) => {
+    let dark = 0;
+    for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4;
+      const gray = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      if (gray < 244) dark++;
+    }
+    return dark / cw < 0.04;
+  };
+  const isColBlank = (x: number, y1: number, y2: number) => {
+    let dark = 0;
+    const span = Math.max(1, y2 - y1 + 1);
+    for (let y = y1; y <= y2; y++) {
+      const i = (y * cw + x) * 4;
+      const gray = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      if (gray < 244) dark++;
+    }
+    return dark / span < 0.04;
+  };
+
+  const maxTrimY = Math.floor(ch * 0.15);
+  const maxTrimX = Math.floor(cw * 0.15);
+
+  let top = 0;
+  while (top < maxTrimY && isRowBlank(top)) top++;
+
+  let bottom = ch - 1;
+  while (bottom > ch - 1 - maxTrimY && bottom > top + 24 && isRowBlank(bottom)) bottom--;
+
+  let left = 0;
+  while (left < maxTrimX && isColBlank(left, top, bottom)) left++;
+
+  let right = cw - 1;
+  while (right > cw - 1 - maxTrimX && right > left + 24 && isColBlank(right, top, bottom)) right--;
+
+  return {
+    x: left,
+    y: top,
+    w: Math.max(24, right - left + 1),
+    h: Math.max(24, bottom - top + 1),
+  };
+}
+
+/**
+ * Checks whether a region on the rendered page canvas has meaningful non-white image content.
+ */
+function regionHasPhotoContent(
+  canvas: HTMLCanvasElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): boolean {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+  const rx = Math.max(0, Math.floor(x));
+  const ry = Math.max(0, Math.floor(y));
+  const rw = Math.min(canvas.width - rx, Math.floor(w));
+  const rh = Math.min(canvas.height - ry, Math.floor(h));
+  if (rw < 16 || rh < 16) return false;
+
+  const data = ctx.getImageData(rx, ry, rw, rh).data;
+  const step = Math.max(1, Math.floor(Math.min(rw, rh) / 24));
+  let samples = 0;
+  let nonWhite = 0;
+  let minG = 255;
+  let maxG = 0;
+
+  for (let py = 0; py < rh; py += step) {
+    for (let px = 0; px < rw; px += step) {
+      const i = (py * rw + px) * 4;
+      const gray = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      samples++;
+      if (gray < 242) nonWhite++;
+      if (gray < minG) minG = gray;
+      if (gray > maxG) maxG = gray;
+    }
+  }
+
+  return samples > 0 && nonWhite / samples >= 0.05 && maxG - minG >= 20;
+}
+
 /**
  * High-Precision Computer Vision Photo Cropper:
  * Detects the farmer portrait in Page 1 of the registration form.
@@ -153,10 +313,9 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
   const h = canvas.height;
 
   // Search region: Upper-right quadrant of Page 1
-  // In government farmer registration forms (AgriStack, PM-Kisan, State forms),
-  // the photo box is always in the upper right.
-  const rx1 = Math.floor(w * 0.52);
-  const ry1 = Math.floor(h * 0.10);
+  // Covers both portrait and landscape / wide-margin registration PDFs.
+  const rx1 = Math.floor(w * 0.48);
+  const ry1 = Math.floor(h * 0.07);
   const rx2 = Math.floor(w * 0.99);
   const ry2 = Math.floor(h * 0.58);
 
@@ -167,8 +326,9 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
   const imgData = ctx.getImageData(rx1, ry1, roiW, roiH);
   const data = imgData.data;
 
-  // Grid downsampling step for speed and noise filtering
-  const step = 2;
+  const minDim = Math.min(w, h);
+  // Grid downsampling step for speed and noise filtering (2 at standard 2.5x A4)
+  const step = Math.max(2, Math.round(minDim / 700));
   const gw = Math.floor(roiW / step);
   const gh = Math.floor(roiH / step);
   if (gw < 10 || gh < 10) return null;
@@ -226,9 +386,11 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
     score: number;
   }
   const candidates: Candidate[] = [];
+  const fallbackCandidates: Candidate[] = [];
 
-  const minBoxW = Math.max(20, Math.floor((w * 0.05) / step));
-  const minBoxH = Math.max(25, Math.floor((h * 0.07) / step));
+  // Scale minimum photo size by min(w, h) so landscape/wide-margin PDFs are never filtered out
+  const minBoxW = Math.max(14, Math.floor((minDim * 0.03) / step));
+  const minBoxH = Math.max(18, Math.floor((minDim * 0.04) / step));
   const maxBoxW = Math.floor((w * 0.45) / step);
   const maxBoxH = Math.floor((h * 0.50) / step);
 
@@ -294,32 +456,37 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
       if (compW >= minBoxW && compH >= minBoxH && compW <= maxBoxW && compH <= maxBoxH) {
         const aspect = compW / compH;
         const density = count / (compW * compH);
+        const aspectScore = 1.0 - Math.abs(aspect - 0.80) * 1.3;
+        const score = (compW * compH) * density * Math.max(0.2, aspectScore);
+        const candidate: Candidate = {
+          x: rx1 + cMinGx * step,
+          y: ry1 + cMinGy * step,
+          w: compW * step,
+          h: compH * step,
+          aspect,
+          density,
+          score,
+        };
 
-        // Portrait photo aspect ratio is ~0.50 to 1.25, with dense fill (density >= 0.40)
-        // Header text is rejected because individual glyphs are small (< minBoxW) and have sparse fill (<0.25)
+        // Portrait photo aspect ratio is ~0.45 to 1.40, with dense fill (density >= 0.35)
+        // Header text is rejected because individual glyphs are small (< minBoxH) and sparse
         // Table banner is rejected because aspect is > 3.0
-        if (aspect >= 0.50 && aspect <= 1.25 && density >= 0.40) {
-          const aspectScore = 1.0 - Math.abs(aspect - 0.80) * 1.5;
-          const score = (compW * compH) * density * Math.max(0.2, aspectScore);
-          candidates.push({
-            x: rx1 + cMinGx * step,
-            y: ry1 + cMinGy * step,
-            w: compW * step,
-            h: compH * step,
-            aspect,
-            density,
-            score,
-          });
+        if (aspect >= 0.45 && aspect <= 1.40 && density >= 0.35) {
+          candidates.push(candidate);
+        } else if (aspect >= 0.38 && aspect <= 1.60 && density >= 0.22) {
+          fallbackCandidates.push(candidate);
         }
       }
     }
   }
 
-  // Fallback if strict filter found nothing
   let best: Candidate | null = null;
   if (candidates.length > 0) {
     candidates.sort((a, b) => b.score - a.score);
     best = candidates[0];
+  } else if (fallbackCandidates.length > 0) {
+    fallbackCandidates.sort((a, b) => b.score - a.score);
+    best = fallbackCandidates[0];
   }
 
   if (!best) {
@@ -327,11 +494,11 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
   }
 
   // Fine edge snapping: trim residual margins and anchor subject with proper portrait framing
-  const pad = Math.max(6, Math.floor(w * 0.008));
-  let cropX1 = Math.max(0, best.x - pad);
-  let cropY1 = Math.max(0, best.y - pad);
-  let cropX2 = Math.min(w, best.x + best.w + pad);
-  let cropY2 = Math.min(h, best.y + best.h + pad);
+  const pad = Math.max(6, Math.floor(minDim * 0.008));
+  const cropX1 = Math.max(0, best.x - pad);
+  const cropY1 = Math.max(0, best.y - pad);
+  const cropX2 = Math.min(w, best.x + best.w + pad);
+  const cropY2 = Math.min(h, best.y + best.h + pad);
 
   // Helper to read pixel gray from full canvas context
   const fw = cropX2 - cropX1;
@@ -379,17 +546,18 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
   // Find bottom edge of subject shirt along center axis
   // Stops cleanly as soon as the shirt ends and a blank paper gap appears,
   // preventing any detached table borders or dark lines below the photo from ever being included!
+  const minSubjectH = Math.max(12, Math.min(35, Math.floor(fh * 0.25)));
   let photoBottom = fh - 1;
-  let lastContentY = photoTop + 35;
+  let lastContentY = Math.min(fh - 1, photoTop + minSubjectH);
   let blankRowStreak = 0;
-  for (let y = photoTop + 35; y < fh; y++) {
+  for (let y = photoTop + minSubjectH; y < fh; y++) {
     let count = 0;
     for (let x = cx1; x <= cx2; x++) {
       if (getFullGray(x, y) < contentThreshold) count++;
     }
     if (count < Math.max(2, Math.floor(cSpan * 0.05))) {
       blankRowStreak++;
-      if (blankRowStreak >= 4 && lastContentY > photoTop + 50) {
+      if (blankRowStreak >= 4 && lastContentY > photoTop + minSubjectH) {
         photoBottom = lastContentY;
         break;
       }
@@ -404,8 +572,9 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
 
   // 2. Locate photo left & right boundaries by scanning outward from centerX
   // strictly within the vertical span of the portrait (above the bottom gap and table line)
-  const yStart = Math.min(photoBottom, photoTop + 15);
-  const yEnd = Math.max(photoTop, photoBottom - 15);
+  const vInset = Math.max(4, Math.min(15, Math.floor((photoBottom - photoTop) * 0.12)));
+  const yStart = Math.min(photoBottom, photoTop + vInset);
+  const yEnd = Math.max(photoTop, photoBottom - vInset);
   const vSpan = Math.max(1, yEnd - yStart + 1);
 
   let photoLeft = 0;
@@ -450,78 +619,181 @@ export function extractPhotoDetailsFromCanvas(canvas: HTMLCanvasElement): Extrac
   }
   if (blankColStreak < 3) photoRight = lastGoodX;
 
-  // 3. Portrait Framing (matching ID Card aspect ratio 191 / 241)
-  const TARGET_ASPECT = 191 / 241;
-  const photoW = Math.max(30, photoRight - photoLeft + 1);
-  const photoH = Math.max(30, photoBottom - photoTop + 1);
-  const currentAspect = photoW / photoH;
+  const photoW = Math.max(24, photoRight - photoLeft + 1);
+  const photoH = Math.max(24, photoBottom - photoTop + 1);
 
-  let cropW = photoW;
-  let cropH = photoH;
-  let cropLocalX = photoLeft;
-  let cropLocalY = photoTop;
+  return framePortraitFromCanvas(canvas, {
+    x: cropX1 + photoLeft,
+    y: cropY1 + photoTop,
+    w: photoW,
+    h: photoH,
+  });
+}
 
-  if (currentAspect >= TARGET_ASPECT) {
-    // Photo is wider than ID card slot (e.g. square 1:1 or 4:3)
-    // Use full height, crop excess width centered:
-    cropH = photoH;
-    cropW = Math.max(30, Math.round(cropH * TARGET_ASPECT));
-    cropLocalX = photoLeft + Math.round((photoW - cropW) / 2);
-    cropLocalY = photoTop;
-  } else {
-    // Photo is taller than ID card slot
-    // Use full width, crop excess height anchored to bottom (shoulders):
-    cropW = photoW;
-    cropH = Math.max(30, Math.round(cropW / TARGET_ASPECT));
-    cropLocalX = photoLeft;
-    // Anchor to bottom so the shirt cleanly touches the bottom edge with ZERO white gap
-    cropLocalY = photoBottom + 1 - cropH;
+/**
+ * Extracts the farmer portrait from Page 1 using PDF image operator metadata first
+ * (handling digital/landscape/wide-margin/white-background PDFs at crisp resolution),
+ * and falls back to the computer vision canvas cropper for scanned PDFs.
+ */
+export async function extractPhotoDetailsFromPdfPage(
+  pdf: pdfjsLib.PDFDocumentProxy,
+  pageNumber: number,
+  pageCanvas: HTMLCanvasElement,
+  baseScale: number = 2.5
+): Promise<ExtractedPhotoDetails | null> {
+  try {
+    const page = await pdf.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: baseScale });
+    const ops = await page.getOperatorList();
+    const pageW = pageCanvas.width;
+    const pageH = pageCanvas.height;
+    const minDim = Math.min(pageW, pageH);
+
+    interface PdfImageBox {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      score: number;
+    }
+
+    const candidates: PdfImageBox[] = [];
+    let ctm = [...viewport.transform];
+    const stack: number[][] = [];
+
+    for (let i = 0; i < ops.fnArray.length; i++) {
+      const fn = ops.fnArray[i];
+      const args = ops.argsArray[i];
+
+      if (
+        fn === pdfjsLib.OPS.save ||
+        fn === pdfjsLib.OPS.beginGroup ||
+        fn === pdfjsLib.OPS.beginAnnotation
+      ) {
+        stack.push([...ctm]);
+      } else if (
+        fn === pdfjsLib.OPS.restore ||
+        fn === pdfjsLib.OPS.endGroup ||
+        fn === pdfjsLib.OPS.endAnnotation ||
+        fn === pdfjsLib.OPS.paintFormXObjectEnd
+      ) {
+        if (stack.length > 0) ctm = stack.pop()!;
+      } else if (fn === pdfjsLib.OPS.paintFormXObjectBegin) {
+        stack.push([...ctm]);
+        if (Array.isArray(args?.[0]) && args[0].length === 6) {
+          ctm = pdfjsLib.Util.transform(ctm, args[0]);
+        }
+      } else if (fn === pdfjsLib.OPS.transform && Array.isArray(args) && args.length === 6) {
+        ctm = pdfjsLib.Util.transform(ctm, args);
+      } else if (
+        fn === pdfjsLib.OPS.paintImageXObject ||
+        fn === pdfjsLib.OPS.paintInlineImageXObject
+      ) {
+        const p0 = pdfjsLib.Util.applyTransform([0, 0], ctm);
+        const p1 = pdfjsLib.Util.applyTransform([1, 0], ctm);
+        const p2 = pdfjsLib.Util.applyTransform([0, 1], ctm);
+        const p3 = pdfjsLib.Util.applyTransform([1, 1], ctm);
+
+        const rawMinX = Math.min(p0[0], p1[0], p2[0], p3[0]);
+        const rawMaxX = Math.max(p0[0], p1[0], p2[0], p3[0]);
+        const rawMinY = Math.min(p0[1], p1[1], p2[1], p3[1]);
+        const rawMaxY = Math.max(p0[1], p1[1], p2[1], p3[1]);
+
+        const x = Math.max(0, rawMinX);
+        const y = Math.max(0, rawMinY);
+        const w = Math.min(pageW, rawMaxX) - x;
+        const h = Math.min(pageH, rawMaxY) - y;
+
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const aspect = h > 0 ? w / h : 0;
+
+        // Exclude full-page scans and tiny icons; keep portrait images in upper-right quadrant
+        if (
+          w >= Math.max(24, minDim * 0.025) &&
+          h >= Math.max(30, minDim * 0.035) &&
+          w <= pageW * 0.45 &&
+          h <= pageH * 0.50 &&
+          cx >= pageW * 0.48 &&
+          cx <= pageW * 0.99 &&
+          cy >= pageH * 0.06 &&
+          cy <= pageH * 0.60 &&
+          aspect >= 0.45 &&
+          aspect <= 1.45 &&
+          regionHasPhotoContent(pageCanvas, x, y, w, h)
+        ) {
+          const aspectScore = 1.0 - Math.abs(aspect - 0.80) * 1.3;
+          const rightBias = cx >= pageW * 0.65 ? 1.25 : 1.0;
+          const score = w * h * Math.max(0.2, aspectScore) * rightBias;
+          candidates.push({ x, y, w, h, score });
+        }
+      }
+    }
+
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => b.score - a.score);
+      const best = candidates[0];
+
+      // Render high-res crop when the image box on the 2.5x canvas is compact (e.g., landscape PDF)
+      let workCanvas: HTMLCanvasElement = pageCanvas;
+      let workBounds = {
+        x: Math.round(best.x),
+        y: Math.round(best.y),
+        w: Math.round(best.w),
+        h: Math.round(best.h),
+      };
+      let renderScale = baseScale;
+
+      if (best.w < 382) {
+        const hiScale = Math.min(10, baseScale * (382 / best.w));
+        const ratio = hiScale / baseScale;
+        const hiW = Math.max(24, Math.round(best.w * ratio));
+        const hiH = Math.max(24, Math.round(best.h * ratio));
+        const hiCanvas = document.createElement('canvas');
+        hiCanvas.width = hiW;
+        hiCanvas.height = hiH;
+        const hiCtx = hiCanvas.getContext('2d');
+        if (hiCtx) {
+          try {
+            const hiViewport = page.getViewport({
+              scale: hiScale,
+              offsetX: -best.x * ratio,
+              offsetY: -best.y * ratio,
+            });
+            await page.render({ canvasContext: hiCtx, viewport: hiViewport }).promise;
+            workCanvas = hiCanvas;
+            workBounds = { x: 0, y: 0, w: hiW, h: hiH };
+            renderScale = hiScale;
+          } catch {
+            // Fall back to cropping directly from pageCanvas
+          }
+        }
+      }
+
+      const workCrop =
+        workCanvas === pageCanvas
+          ? cropCanvasRegion(pageCanvas, workBounds.x, workBounds.y, workBounds.w, workBounds.h)
+          : workCanvas;
+      const trimmed = trimOuterWhiteBorder(workCrop);
+      const ratioBack = baseScale / renderScale;
+
+      const bboxInPage: ExtractedPhotoDetails['bbox'] = {
+        x: Math.round(best.x + trimmed.x * ratioBack),
+        y: Math.round(best.y + trimmed.y * ratioBack),
+        w: Math.max(24, Math.round(trimmed.w * ratioBack)),
+        h: Math.max(24, Math.round(trimmed.h * ratioBack)),
+        pageW,
+        pageH,
+      };
+
+      const framed = framePortraitFromCanvas(workCrop, trimmed, bboxInPage);
+      if (framed) return framed;
+    }
+  } catch {
+    // Fall back to CV detection below
   }
 
-  // Strictly clamp inside detected photo content bounds to guarantee 0% paper margin
-  cropLocalX = Math.max(photoLeft, Math.min(photoRight - cropW + 1, cropLocalX));
-  cropLocalY = Math.max(photoTop, Math.min(photoBottom - cropH + 1, cropLocalY));
-
-  const finalX = cropX1 + cropLocalX;
-  const finalY = cropY1 + cropLocalY;
-  const finalW = Math.min(w - finalX, cropW);
-  const finalH = Math.min(h - finalY, cropH);
-
-  if (finalW < 30 || finalH < 30) return null;
-
-  // Render to output canvas with high quality
-  const cropCanvas = document.createElement('canvas');
-  cropCanvas.width = finalW;
-  cropCanvas.height = finalH;
-  const cropCtx = cropCanvas.getContext('2d');
-  if (!cropCtx) return null;
-
-  cropCtx.imageSmoothingEnabled = true;
-  cropCtx.imageSmoothingQuality = 'high';
-  cropCtx.drawImage(
-    canvas,
-    finalX,
-    finalY,
-    finalW,
-    finalH,
-    0,
-    0,
-    finalW,
-    finalH
-  );
-
-  const cropDataUrl = cropCanvas.toDataURL('image/jpeg', 0.95);
-  return {
-    photoUrl: cropDataUrl,
-    bbox: {
-      x: finalX,
-      y: finalY,
-      w: finalW,
-      h: finalH,
-      pageW: canvas.width,
-      pageH: canvas.height,
-    },
-  };
+  return extractPhotoDetailsFromCanvas(pageCanvas);
 }
 
 export function extractPhotoFromCanvas(canvas: HTMLCanvasElement): string | null {
@@ -2558,7 +2830,7 @@ export async function extractFarmerDataFromPdf(
   onProgress?.(pt.renderingPage1, 25);
   // High-res canvas render
   const p1RawCanvas = await renderPdfPageToCanvas(pdf, 1, 2.5);
-  const photoDetails = extractPhotoDetailsFromCanvas(p1RawCanvas);
+  const photoDetails = await extractPhotoDetailsFromPdfPage(pdf, 1, p1RawCanvas, 2.5);
   const photoUrl = photoDetails?.photoUrl || null;
   const pdfPageImageUrl = p1RawCanvas.toDataURL('image/jpeg', 0.85);
 
